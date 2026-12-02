@@ -56,7 +56,7 @@ jobs:
           php artisan event:clear
 
       - name: Test with Pest
-        run: vendor/bin/pest
+        run: vendor/bin/pest --parallel
         env:
           DB_CONNECTION: sqlite
           DB_DATABASE: ":memory:"

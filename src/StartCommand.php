@@ -309,13 +309,16 @@ class StartCommand extends Command
                 // Note `-d` flags do NOT work here — ParaTest spawns its
                 // workers without them, so only an environment variable
                 // reaches them. See build/php-ini/README.md.
+                // Parallel by default: about half the wall time of a serial run
+                // (the per-test cost is app boot, not the database).
+                // test-serial is for chasing an order-dependent failure.
                 'test' => [
                     '@putenv XDEBUG_MODE=off',
-                    '@php vendor/bin/pest',
-                ],
-                'test-parallel' => [
-                    '@putenv XDEBUG_MODE=off',
                     '@php vendor/bin/pest --parallel',
+                ],
+                'test-serial' => [
+                    '@putenv XDEBUG_MODE=off',
+                    '@php vendor/bin/pest',
                 ],
                 'test-arch' => [
                     '@putenv XDEBUG_MODE=off',
