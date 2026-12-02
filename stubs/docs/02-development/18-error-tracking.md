@@ -75,11 +75,11 @@ up to 64 characters; value up to 200 characters; at most 50 tags).
 ## Manual capture
 
 ```php
-use G8Scope\Laravel\Facades\G8Scope;
+use Bliptrace\Laravel\Facades\Bliptrace;
 
 try {
     // ...
 } catch (\Throwable $e) {
-    G8Scope::capture($e);
+    Bliptrace::capture($e);
 }
 ```

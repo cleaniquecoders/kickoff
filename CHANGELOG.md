@@ -4,6 +4,26 @@ All notable changes to `kickoff` will be documented in this file.
 
 ## Unreleased
 
+## 1.41.1 - 2026-12-02
+
+### Changed
+
+- **bliptrace/laravel 2.0** (`bliptrace/laravel:^2.0`, on `bliptrace/php` 2.0). The stubs import
+  the new `Bliptrace\Laravel\*` / `Bliptrace\Php\*` classes; `G8SCOPE_*` env still works (until 3.0) (#74).
+
+### Upgrading an existing app
+
+`composer require -W bliptrace/laravel:^2.0`, then in `AppServiceProvider`, `BliptraceSettings`,
+the `Admin\Settings\Bliptrace` Livewire page and its test replace `G8Scope\Laravel\` with
+`Bliptrace\Laravel\`, `G8Scope\Php\` with `Bliptrace\Php\`, `G8ScopeServiceProvider` with
+`BliptraceServiceProvider` and the `G8Scope` facade with `Bliptrace`. **Do not stop at the
+composer bump:** 2.0 keeps `G8Scope\*` working through class aliases, but
+`getProvider(G8ScopeServiceProvider::class)` returns null under an alias, so
+`BliptraceSettings::apply()` never runs and every value saved on the Error Tracking page is
+silently ignored.
+
+**Full Changelog**: https://github.com/cleaniquecoders/kickoff/compare/1.41.0...1.41.1
+
 ## 1.41.0 - 2026-12-02
 
 ### Added

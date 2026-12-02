@@ -10,8 +10,8 @@ use App\Settings\GeneralSettings;
 use App\Settings\MailSettings;
 use App\Settings\NotificationSettings;
 use App\Settings\SeoSettings;
+use Bliptrace\Laravel\BliptraceServiceProvider;
 use CleaniqueCoders\ArtisanRunner\Livewire\CommandRunner;
-use G8Scope\Laravel\G8ScopeServiceProvider;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -30,7 +30,7 @@ class AppServiceProvider extends ServiceProvider
         // toggles in its own boot(), so the UI values must already be in place. Not an app
         // booting() callback: Eloquent (which the settings read) is not ready until the
         // framework providers have booted. apply() never throws, and falls back to env.
-        $this->app->getProvider(G8ScopeServiceProvider::class)?->booting(fn () => BliptraceSettings::apply());
+        $this->app->getProvider(BliptraceServiceProvider::class)?->booting(fn () => BliptraceSettings::apply());
     }
 
     /**

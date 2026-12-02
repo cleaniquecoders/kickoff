@@ -4,10 +4,10 @@ use App\Livewire\Admin\Settings\Bliptrace;
 use App\Models\Audit;
 use App\Models\User;
 use App\Settings\BliptraceSettings;
+use Bliptrace\Laravel\BliptraceServiceProvider;
+use Bliptrace\Php\Client;
+use Bliptrace\Php\Config;
 use Database\Seeders\AccessControlSeeder;
-use G8Scope\Laravel\G8ScopeServiceProvider;
-use G8Scope\Php\Client;
-use G8Scope\Php\Config;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Http\Request;
@@ -76,7 +76,7 @@ describe('access', function () {
         expect($action)->toContain(Bliptrace::class)
             ->and(config('bliptrace.settings.enabled'))->toBeFalse()
             ->and(config('bliptrace.ui.enabled'))->toBeFalse()
-            ->and(collect(Route::getRoutes()->getRoutes())->filter(fn ($route) => str_starts_with($route->getActionName(), 'G8Scope\\'))->all())->toBe([]);
+            ->and(collect(Route::getRoutes()->getRoutes())->filter(fn ($route) => str_starts_with($route->getActionName(), 'Bliptrace\\Laravel\\'))->all())->toBe([]);
     });
 });
 
@@ -367,7 +367,7 @@ describe('runtime override', function () {
 
     it('applies the saved values just before the SDK provider boots', function () {
         // The SDK registers its breadcrumb listeners in boot(), from config('bliptrace').
-        $callbacks = (fn () => $this->bootingCallbacks)->call(app()->getProvider(G8ScopeServiceProvider::class));
+        $callbacks = (fn () => $this->bootingCallbacks)->call(app()->getProvider(BliptraceServiceProvider::class));
 
         expect($callbacks)->toHaveCount(1);
     });

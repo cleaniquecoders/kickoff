@@ -6,10 +6,10 @@ namespace App\Livewire\Admin\Settings;
 
 use App\Models\Audit;
 use App\Settings\BliptraceSettings;
+use Bliptrace\Laravel\Context\RequestContext;
+use Bliptrace\Php\Client;
+use Bliptrace\Php\Transport\CurlTransport;
 use Closure;
-use G8Scope\Laravel\Context\RequestContext;
-use G8Scope\Php\Client;
-use G8Scope\Php\Transport\CurlTransport;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Http;
