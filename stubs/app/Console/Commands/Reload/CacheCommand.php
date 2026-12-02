@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\Reload;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
+#[Description('Reload all caches')]
+#[Signature('reload:cache')]
 class CacheCommand extends Command
 {
-    protected $signature = 'reload:cache';
-
-    protected $description = 'Reload all caches';
-
     /**
      * Execute the console command.
      */

@@ -2,8 +2,6 @@
 
 use CleaniqueCoders\ConfigSso\Http\Controllers\SsoController;
 use CleaniqueCoders\ConfigSso\Livewire\SsoProviders;
-use SocialiteProviders\Azure\AzureExtendSocialite;
-use SocialiteProviders\Keycloak\KeycloakExtendSocialite;
 
 return [
 
@@ -80,8 +78,8 @@ return [
     | Install e.g. `composer require socialiteproviders/keycloak`.
     */
     'socialite_providers' => [
-        'keycloak' => KeycloakExtendSocialite::class,
-        'azure' => AzureExtendSocialite::class,
+        'keycloak' => 'SocialiteProviders\\Keycloak\\KeycloakExtendSocialite',
+        'azure' => 'SocialiteProviders\\Azure\\AzureExtendSocialite',
     ],
 
     /*

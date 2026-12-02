@@ -11,7 +11,7 @@ class ContractException extends Exception
 {
     use InteractsWithExceptions;
 
-    public static function missingContract(string $class, string $contract)
+    public static function missingContract(string $class, string $contract): self
     {
         return new self("$class did not implements $contract");
     }

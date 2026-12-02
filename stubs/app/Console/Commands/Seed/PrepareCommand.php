@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\Seed;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
+#[Description('Preparing Application to Run')]
+#[Signature('seed:prepare')]
 class PrepareCommand extends Command
 {
-    protected $signature = 'seed:prepare';
-
-    protected $description = 'Preparing Application to Run';
-
     /**
      * Execute the console command.
      *
