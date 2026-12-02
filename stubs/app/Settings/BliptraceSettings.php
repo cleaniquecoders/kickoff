@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Settings;
 
-use G8Scope\Laravel\Facades\G8Scope;
-use G8Scope\Laravel\Reporter;
-use G8Scope\Php\Client;
-use G8Scope\Php\Config;
+use Bliptrace\Laravel\Facades\Bliptrace;
+use Bliptrace\Laravel\Reporter;
+use Bliptrace\Php\Client;
+use Bliptrace\Php\Config;
 use Illuminate\Support\Facades\Cache;
 use Spatie\LaravelSettings\Settings;
 use Throwable;
@@ -222,7 +222,7 @@ class BliptraceSettings extends Settings
 
         $app->forgetInstance(Client::class);
         $app->forgetInstance(Reporter::class);
-        G8Scope::clearResolvedInstance(Reporter::class);
+        Bliptrace::clearResolvedInstance(Reporter::class);
 
         return $resolved['sources'];
     }
