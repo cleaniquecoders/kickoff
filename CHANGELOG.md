@@ -4,6 +4,8 @@ All notable changes to `kickoff` will be documented in this file.
 
 ## Unreleased
 
+## 1.41.0 - 2026-12-02
+
 ### Added
 
 - **Bliptrace error tracking built in** (#65). Every new app installs `bliptrace/laravel:^1.2`. A new
@@ -31,6 +33,36 @@ All notable changes to `kickoff` will be documented in this file.
 - `BliptraceSettings::apply()` now runs as a `booting` callback on the SDK's service provider
   (registered in `AppServiceProvider::register()`), not in `AppServiceProvider::boot()`: the SDK
   registers its breadcrumb listeners in its own `boot()`, so UI values must be applied first.
+- **`composer test` runs in parallel** in generated apps: ~15s instead of ~24s for 210 tests.
+  `test-parallel` is renamed `test-serial`; CI runs `pest --parallel` (#73).
+- CI tests PHP 8.6 alongside 8.5; dev dependencies bumped (Pest 5.3, PHPStan 2.3, Larastan 3.15,
+  Rector 2.9, Symfony 8.2) (#68, #69).
+- Rector 2.9 rules applied to the stubs: console `#[Signature]` / `#[Description]`, `#[Scope]`,
+  `#[Fillable]` on `Role` / `Permission`. Scopes are now `protected`, so call `User::active()`,
+  not `$user->scopeActive()`.
+
+### Fixed
+
+- **A new app passes its own quality gates out of the box** (#70, #71): `composer analyse`
+  (PHPStan level 7) went from 104 errors to 0, `vendor/bin/rector --dry-run` from 85 files to 0,
+  and `pint --test` passes (setup now runs Pint before its commit). No baseline, no
+  `@phpstan-ignore`: real type fixes, plus a stub `phpstan.neon` that excludes only the two
+  package-published configs Kickoff doesn't own.
+- `stubs/rector.php` called `cacheClass()`, removed in Rector 2.9, so `composer rector` was fatal
+  in every new project (#69).
+- `ThrowException` / `ContractException` `throwIf()` and `throwUnless()` were inverted, so
+  `uuid2id()` and `id2uuid()` threw *"did not exists"* for every real model class.
+- The notifications page passed its `#[Url]` `sortBy` / `sortDirection` straight into `orderBy()`;
+  a crafted URL was a 500. Both are allow-listed.
+- `App\Models\Audit::user()` replaced the package's `morphTo` with a `belongsTo`; removed.
+- Fresh clones of a generated app had no `tests/Unit` (Kickoff deletes the example test and git
+  drops empty folders), so a parallel run aborted. `tests/Unit/.gitkeep` now ships (#72, #73).
+
+### Removed
+
+- `App\Http\Controllers\NotificationController` (rendered a view that did not exist, routed
+  nowhere) and `App\Concerns\InteractsWithResourceRoute` (a copy of the Traitify trait the
+  models use).
 
 ### Upgrading an existing app
 
@@ -38,6 +70,8 @@ See `docs/02-development/18-error-tracking.md` and the PR for the file list:
 `composer require bliptrace/laravel:^1.3`, copy `BliptraceSettings`, its two settings migrations, the
 Livewire page + views, the route, menu entry, settings hub card, the `BliptraceSettings::apply()`
 hook in `AppServiceProvider::register()` and the test, then `php artisan migrate`.
+
+**Full Changelog**: https://github.com/cleaniquecoders/kickoff/compare/1.40.1...1.41.0
 
 ## 1.40.1 - 2026-11-15
 
