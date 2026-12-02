@@ -5,8 +5,8 @@ the coverage-collecting composer scripts do so:
 
 | Script | Coverage driver | Notes |
 |---|---|---|
-| `composer test` | none | `XDEBUG_MODE=off` — the default, no prerequisites |
-| `composer test-parallel` | none | `XDEBUG_MODE=off` |
+| `composer test` | none | `XDEBUG_MODE=off`, parallel — the default, no prerequisites |
+| `composer test-serial` | none | `XDEBUG_MODE=off`, one process |
 | `composer test-arch` | none | `XDEBUG_MODE=off` |
 | `composer test-tia` | pcov | needs pcov installed (below) |
 | `composer test-tia-fresh` | pcov | discards the graph and re-records |
