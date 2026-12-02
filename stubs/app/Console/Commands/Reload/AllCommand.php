@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\Reload;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
+#[Description('Reload all caches and database.')]
+#[Signature('reload:all
+                                {--m|demo : Seed demo data}
+                                {--d|dev : Seed development data}')]
 class AllCommand extends Command
 {
-    protected $signature = 'reload:all
-                                {--m|demo : Seed demo data}
-                                {--d|dev : Seed development data}';
-
-    protected $description = 'Reload all caches and database.';
-
     /**
      * Execute the console command.
      */

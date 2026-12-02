@@ -6,23 +6,31 @@ namespace App\Concerns;
 
 trait InteractsWithExceptions
 {
-    public static function unless(bool $condition, ?string $method = null, ?string $message = null, ...$args): void
+    /**
+     * Throw unless the condition holds. Alias of throwUnless().
+     */
+    public static function unless(bool $condition, ?string $method = null, ?string $message = null, mixed ...$args): void
     {
         self::throwUnless($condition, $method, $message, ...$args);
     }
 
-    public static function throwIf(bool $condition, ?string $method = null, ?string $message = null, ...$args): void
+    /**
+     * Throw when the condition holds: `$method(...$args)` if this class has it, else `new self($message)`.
+     */
+    public static function throwIf(bool $condition, ?string $method = null, ?string $message = null, mixed ...$args): void
     {
         if (! $condition) {
-            if ($method && method_exists(__CLASS__, $method)) {
-                throw self::$method(...$args);
-            }
-
-            throw new self($message);
+            return;
         }
+
+        if ($method && method_exists(self::class, $method)) {
+            throw self::$method(...$args);
+        }
+
+        throw new self($message ?? '');
     }
 
-    public static function throwUnless(bool $condition, ?string $method = null, ?string $message = null, ...$args): void
+    public static function throwUnless(bool $condition, ?string $method = null, ?string $message = null, mixed ...$args): void
     {
         self::throwIf(! $condition, $method, $message, ...$args);
     }

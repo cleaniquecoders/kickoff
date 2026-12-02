@@ -100,6 +100,8 @@ class StartCommand extends Command
         $this->setupDatabase($output, $verbose);
         $this->runTasks($output, $verbose);
         $this->restoreGitIgnoreFiles($output, $verbose);
+        // Package-published migrations and configs arrive unformatted; the first commit should pass `pint --test`.
+        step('Formatting code with Pint', fn () => runCommand('php vendor/bin/pint', $verbose), $output, $verbose, false);
         gitCommit('Kickoff project setup', $verbose);
 
         $output->writeln("\n🎉 Project setup completed successfully!\n");

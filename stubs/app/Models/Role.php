@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use CleaniqueCoders\Traitify\Concerns\InteractsWithUuid;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use OwenIt\Auditing\Auditable as AuditingTrait;
 use OwenIt\Auditing\Contracts\Auditable;
@@ -17,18 +18,17 @@ use OwenIt\Auditing\Contracts\Auditable;
  * @property string|null $description
  * @property bool $is_enabled
  */
+#[Fillable([
+    'name',
+    'display_name',
+    'description',
+    'guard_name',
+    'is_enabled',
+])]
 class Role extends \Spatie\Permission\Models\Role implements Auditable
 {
     use AuditingTrait;
     use InteractsWithUuid;
-
-    protected $fillable = [
-        'name',
-        'display_name',
-        'description',
-        'guard_name',
-        'is_enabled',
-    ];
 
     /**
      * Pin fresh instances to the `web` guard.
@@ -55,6 +55,7 @@ class Role extends \Spatie\Permission\Models\Role implements Auditable
         return in_array($this->name, array_keys(config('access-control.roles', [])));
     }
 
+    /** @return Attribute<string, never> */
     protected function displayName(): Attribute
     {
         return Attribute::make(

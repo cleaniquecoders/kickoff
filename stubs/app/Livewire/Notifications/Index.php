@@ -91,7 +91,10 @@ class Index extends Component
             $query->whereNotNull('read_at');
         }
 
-        $query->orderBy($this->sortBy, $this->sortDirection);
+        $query->orderBy(
+            in_array($this->sortBy, ['created_at', 'read_at'], true) ? $this->sortBy : 'created_at',
+            $this->sortDirection === 'asc' ? 'asc' : 'desc',
+        );
 
         return view('livewire.notifications.index', [
             'notifications' => $query->paginate(15),

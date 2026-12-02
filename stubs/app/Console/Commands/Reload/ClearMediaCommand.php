@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\Reload;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 
+#[Description('Clear all media files')]
+#[Signature('reload:media')]
 class ClearMediaCommand extends Command
 {
-    protected $signature = 'reload:media';
-
-    protected $description = 'Clear all media files';
-
     /**
      * Execute the console command.
      */

@@ -16,18 +16,24 @@ trait ProcessesMenuItems
 {
     /**
      * Process a collection of menu items by filtering visible items and converting to arrays.
+     *
+     * @param  Collection<int, MenuItem>  $menuItems
+     * @return Collection<int, non-empty-array<string, mixed>>
      */
     protected function processMenuItems(Collection $menuItems): Collection
     {
         return $menuItems
             ->filter(fn (MenuItem $menu) => $menu->isVisible())
             ->map(fn (MenuItem $menu) => $menu->build()->toArray())
-            ->filter(fn (array $menu) => $menu !== []) // A group whose children were all hidden builds to []
+            ->reject(fn (array $menu) => $menu === []) // A group whose children were all hidden builds to []
             ->values(); // Re-index the collection
     }
 
     /**
      * Create and process menu items from an array configuration.
+     *
+     * @param  array<callable(): MenuItem>  $menuConfigs
+     * @return Collection<int, non-empty-array<string, mixed>>
      */
     protected function createAndProcessMenuItems(array $menuConfigs): Collection
     {
@@ -38,9 +44,12 @@ trait ProcessesMenuItems
 
     /**
      * Filter out empty menu items from a collection.
+     *
+     * @param  Collection<int, array<string, mixed>>  $menuItems
+     * @return Collection<int, non-empty-array<string, mixed>>
      */
     protected function filterEmptyMenuItems(Collection $menuItems): Collection
     {
-        return $menuItems->filter(fn (array $item) => ! empty($item));
+        return $menuItems->reject(fn (array $item) => $item === []);
     }
 }

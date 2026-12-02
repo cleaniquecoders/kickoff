@@ -26,7 +26,7 @@ if (! function_exists('seo_schema')) {
         $clean = function (array $data) use (&$clean): array {
             $cleaned = collect($data)
                 ->map(fn ($value) => is_array($value) ? $clean($value) : $value)
-                ->filter(fn ($value) => $value !== null && $value !== [] && $value !== '')
+                ->filter(fn ($value) => ! in_array($value, [null, [], ''], true))
                 ->all();
 
             // Keep JSON arrays as arrays (not objects) when filtering left gaps.

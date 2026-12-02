@@ -35,7 +35,7 @@ if (! function_exists('secure_media_url')) {
         bool $signed = false,
         ?int $minutes = null,
     ): ?string {
-        if ($model === null) {
+        if (! $model instanceof HasMedia) {
             return null;
         }
 
@@ -57,7 +57,7 @@ if (! function_exists('has_secure_media')) {
      */
     function has_secure_media(?HasMedia $model, string $collection = 'default'): bool
     {
-        return $model !== null && $model->getFirstMedia($collection) !== null;
+        return $model instanceof HasMedia && $model->getFirstMedia($collection) !== null;
     }
 }
 

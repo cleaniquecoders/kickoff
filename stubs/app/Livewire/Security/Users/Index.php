@@ -6,9 +6,9 @@ namespace App\Livewire\Security\Users;
 
 use App\Models\Role;
 use App\Models\User;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
@@ -18,6 +18,11 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
 
+/**
+ * @property-read LengthAwarePaginator<int, User> $users
+ * @property-read Collection<int, Role> $roles
+ * @property-read Collection<int, Role> $assignableRoles
+ */
 class Index extends Component
 {
     use AuthorizesRequests;
@@ -105,18 +110,21 @@ class Index extends Component
         $this->bulkRole = '';
     }
 
+    /** @return LengthAwarePaginator<int, User> */
     #[Computed]
     public function users(): LengthAwarePaginator
     {
         return $this->usersQuery()->paginate(15);
     }
 
+    /** @return Collection<int, Role> */
     #[Computed]
     public function roles(): Collection
     {
         return Role::where('is_enabled', true)->orderBy('display_name')->get();
     }
 
+    /** @return Collection<int, Role> */
     #[Computed]
     public function assignableRoles(): Collection
     {
@@ -125,6 +133,7 @@ class Index extends Component
         );
     }
 
+    /** @return array<string, int> */
     #[Computed]
     public function stats(): array
     {
@@ -319,6 +328,7 @@ class Index extends Component
         return view('livewire.security.users.index');
     }
 
+    /** @return Builder<User> */
     private function usersQuery(): Builder
     {
         return User::query()

@@ -13,7 +13,15 @@ use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
+use Spatie\Permission\Models\Permission as SpatiePermission;
 
+/**
+ * @property-read User|null $user
+ * @property-read Collection<int, Role> $assignableRoles
+ * @property-read Collection<int|string, \Illuminate\Database\Eloquent\Collection<int, Permission>> $permissions
+ * @property-read Collection<int, int|string> $inheritedPermissionIds
+ * @property-read Collection<int|string, string> $inheritedVia
+ */
 class ManageAccess extends Component
 {
     use AuthorizesRequests;
@@ -40,6 +48,7 @@ class ManageAccess extends Component
             : null;
     }
 
+    /** @return Collection<int, Role> */
     #[Computed]
     public function assignableRoles(): Collection
     {
@@ -49,6 +58,7 @@ class ManageAccess extends Component
             ->reject(fn (Role $role) => $role->name === 'superadmin' && ! auth()->user()->hasRole('superadmin'));
     }
 
+    /** @return Collection<int|string, \Illuminate\Database\Eloquent\Collection<int, Permission>> */
     #[Computed]
     public function permissions(): Collection
     {
@@ -57,6 +67,8 @@ class ManageAccess extends Component
 
     /**
      * Permission ids granted through the user's roles (read-only here).
+     *
+     * @return Collection<int, int|string>
      */
     #[Computed]
     public function inheritedPermissionIds(): Collection
@@ -68,6 +80,8 @@ class ManageAccess extends Component
 
     /**
      * Map of inherited permission id => role names granting it.
+     *
+     * @return Collection<int|string, string>
      */
     #[Computed]
     public function inheritedVia(): Collection
@@ -77,7 +91,7 @@ class ManageAccess extends Component
         }
 
         return $this->user->roles
-            ->flatMap(fn (Role $role) => $role->permissions->map(fn (Permission $permission) => [
+            ->flatMap(fn (Role $role) => $role->permissions->map(fn (SpatiePermission $permission) => [
                 'permission_id' => $permission->id,
                 'role' => $role->display_name ?? $role->name,
             ]))

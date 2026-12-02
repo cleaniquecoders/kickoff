@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\Make;
 
+use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Concerns\CreatesMatchingTest;
 use Illuminate\Console\GeneratorCommand;
 use Illuminate\Support\Str;
 
+#[Description('Create a new helper')]
 class HelperCommand extends GeneratorCommand
 {
     use CreatesMatchingTest;
 
     protected $name = 'make:helper';
-
-    protected $description = 'Create a new helper';
 
     protected $type = 'Helper';
 
