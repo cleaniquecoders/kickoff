@@ -28,8 +28,8 @@ npm run dev               # Vite dev server with HMR
 npm run build             # Build production assets
 
 # Testing
-composer test             # Run the full suite (Xdebug pinned off)
-composer test-parallel    # Full suite in parallel
+composer test             # Run the full suite in parallel (Xdebug pinned off)
+composer test-serial      # Full suite in one process — for order-dependent failures
 composer test-arch        # Architecture tests only
 composer test-tia         # Fast loop — only tests impacted by your changes (needs pcov)
 composer test-tia-fresh   # Discard the TIA graph and re-record
@@ -269,7 +269,7 @@ config/             # Custom configs (access-control, admin, audit, horizon, etc
 
 ## Testing with Pest
 
-`composer test` runs the full Pest 5 suite with `XDEBUG_MODE` pinned off.
+`composer test` runs the full Pest 5 suite in parallel with `XDEBUG_MODE` pinned off.
 `composer test-tia` is the opt-in fast loop — Test Impact Analysis, where only tests impacted
 by your uncommitted changes execute. TIA refuses PHPUnit-class-style tests, so always write
 tests in Pest syntax either way. CI always runs the full suite.
@@ -281,6 +281,11 @@ tests in Pest syntax either way. CI always runs the full suite.
 > unusable graph, so the next run re-records from scratch and hits the same wall, forever.
 > Under pcov the same record is ~72s and a replay ~5s. Install pcov before using `test-tia`:
 > see `build/php-ini/README.md`.
+
+> **Gotcha:** **Keep `tests/Unit/.gitkeep`.** `phpunit.xml` lists `tests/Unit`, and git does not
+> track an empty directory — without the keep file a fresh clone (and every CI checkout) has no
+> `tests/Unit`, and ParaTest refuses to start (*"Test directory … not found"*), so `composer test`
+> fails before running anything. A serial run tolerates it, which is why it goes unnoticed.
 
 > **Gotcha:** **Pin `XDEBUG_MODE` in every test script.** A machine with `xdebug.mode=coverage`
 > in its ini pays roughly **3×** on every run. Use the **array + `@putenv`** form in
