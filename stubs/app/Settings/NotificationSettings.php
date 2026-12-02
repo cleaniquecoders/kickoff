@@ -10,6 +10,7 @@ class NotificationSettings extends Settings
 {
     public bool $enabled;
 
+    /** @var array<int, string> */
     public array $channels;
 
     public static function group(): string

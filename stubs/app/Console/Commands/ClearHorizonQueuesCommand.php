@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Console\ConfirmableTrait;
 
+#[Description('Clear all queues under horizon')]
+#[Signature('horizon:clear-all-queues {--force : Skip the confirmation prompt}')]
 class ClearHorizonQueuesCommand extends Command
 {
     use ConfirmableTrait;
-
-    protected $signature = 'horizon:clear-all-queues {--force : Skip the confirmation prompt}';
-
-    protected $description = 'Clear all queues under horizon';
 
     /**
      * Execute the console command.

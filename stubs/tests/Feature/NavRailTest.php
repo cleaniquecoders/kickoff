@@ -16,8 +16,8 @@ beforeEach(function () {
 it('keeps the plain sidebar with a single section', function () {
     actingAs($this->admin)->get(route('dashboard'))
         ->assertOk()
-        ->assertDontSee('data-nav-area', false)
-        ->assertSee('id="nav-palette-pages"', false);
+        ->assertDontSeeHtml('data-nav-area')
+        ->assertSeeHtml('id="nav-palette-pages"');
 });
 
 it('switches to the rail at two sections', function () {
@@ -25,8 +25,8 @@ it('switches to the rail at two sections', function () {
 
     actingAs($this->admin)->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('data-nav-area="administration"', false)
-        ->assertSee('data-nav-area="sidebar-footer"', false);
+        ->assertSeeHtml('data-nav-area="administration"')
+        ->assertSeeHtml('data-nav-area="sidebar-footer"');
 });
 
 it('counts only the sections this user can see', function () {

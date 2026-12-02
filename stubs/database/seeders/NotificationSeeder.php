@@ -38,6 +38,8 @@ class NotificationSeeder extends Seeder
 
     /**
      * Get dummy notifications data.
+     *
+     * @return array<int, array<string, mixed>>
      */
     private function getDummyNotifications(): array
     {

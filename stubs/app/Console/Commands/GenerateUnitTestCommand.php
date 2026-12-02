@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Symfony\Component\Console\Output\BufferedOutput;
 
+#[Description('Generate tests from routes')]
+#[Signature('test:generate')]
 class GenerateUnitTestCommand extends Command
 {
-    protected $signature = 'test:generate';
-
-    protected $description = 'Generate tests from routes';
-
     /**
      * Buffer output
      */
@@ -29,9 +29,9 @@ class GenerateUnitTestCommand extends Command
             '--except-vendor' => true,
         ]);
 
-        $routes = json_decode($this->buffer->fetch(), JSON_OBJECT_AS_ARRAY);
+        $routes = json_decode($this->buffer->fetch(), true);
 
-        if (count($routes) == 0) {
+        if (count($routes) === 0) {
             $this->components->error("Your application doesn't have any routes.");
 
             return self::FAILURE;
@@ -61,6 +61,7 @@ class GenerateUnitTestCommand extends Command
      * Call another console command.
      *
      * @param  \Symfony\Component\Console\Command\Command|string  $command
+     * @param  array<string, mixed>  $arguments
      */
     public function callBuffer($command, array $arguments = []): int
     {

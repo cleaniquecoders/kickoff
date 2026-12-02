@@ -13,6 +13,7 @@ use CleaniqueCoders\Traitify\Concerns\InteractsWithUser;
 use CleaniqueCoders\Traitify\Concerns\InteractsWithUuid;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use OwenIt\Auditing\Auditable as AuditableTrait;
@@ -26,7 +27,10 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 class Base extends Model implements AuditableContract, HasMedia
 {
     use AuditableTrait;
+
+    /** @use HasFactory<Factory<static>> */
     use HasFactory;
+
     use HasMediaManager;
     use InteractsWithMedia;
     use InteractsWithMeta;

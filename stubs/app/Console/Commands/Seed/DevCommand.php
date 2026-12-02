@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\Seed;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
+#[Description('Seed Development Data')]
+#[Signature('seed:dev {--force : Run without the production confirmation prompt}')]
 class DevCommand extends Command
 {
-    protected $signature = 'seed:dev {--force : Run without the production confirmation prompt}';
-
-    protected $description = 'Seed Development Data';
-
     /**
      * Execute the console command.
      *

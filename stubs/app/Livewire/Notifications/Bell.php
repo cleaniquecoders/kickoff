@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire\Notifications;
 
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use Livewire\Attributes\Computed;
@@ -27,6 +28,7 @@ class Bell extends Component
         return Auth::user()->unreadNotifications()->count();
     }
 
+    /** @return Collection<int, DatabaseNotification> */
     #[Computed]
     public function recentNotifications(): Collection
     {

@@ -16,6 +16,9 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
 use Livewire\Component;
 
+/**
+ * @property-read Collection<int, Role> $assignableRoles
+ */
 class UserForm extends Component
 {
     use AuthorizesRequests;
@@ -55,6 +58,7 @@ class UserForm extends Component
         $this->showing = true;
     }
 
+    /** @return Collection<int, Role> */
     #[Computed]
     public function assignableRoles(): Collection
     {

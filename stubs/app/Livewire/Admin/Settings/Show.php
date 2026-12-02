@@ -18,6 +18,7 @@ class Show extends Component
 {
     public string $section;
 
+    /** @var array<string, mixed> */
     public array $settings = [];
 
     public string $testRecipient = '';
@@ -28,7 +29,7 @@ class Show extends Component
 
         $this->section = $section;
         $this->loadSettings();
-        $this->testRecipient = (string) (auth()->user()?->email ?? '');
+        $this->testRecipient = (string) auth()->user()->email;
     }
 
     public function loadSettings(): void

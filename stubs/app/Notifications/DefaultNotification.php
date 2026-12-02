@@ -20,6 +20,8 @@ class DefaultNotification extends Notification
 
     /**
      * Get the notification's delivery channels.
+     *
+     * @return array<int, string>
      */
     public function via(mixed $notifiable): array
     {
@@ -38,6 +40,8 @@ class DefaultNotification extends Notification
 
     /**
      * Get the array representation of the notification.
+     *
+     * @return array<string, mixed>
      */
     public function toArray(mixed $notifiable): array
     {
@@ -59,6 +63,7 @@ class DefaultNotification extends Notification
         return $this->url;
     }
 
+    /** @return array<string, mixed> */
     public function getData(): array
     {
         return [

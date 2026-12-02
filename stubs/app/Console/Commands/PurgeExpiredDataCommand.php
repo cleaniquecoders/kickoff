@@ -2,19 +2,19 @@
 
 namespace App\Console\Commands;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Laravel\Telescope\Telescope;
 
-class PurgeExpiredDataCommand extends Command
-{
-    protected $signature = 'data:purge
+#[Description('Purge expired audit records and telescope entries based on retention policy')]
+#[Signature('data:purge
         {--audit-days= : Days to retain CRUD audit records (default: config audit.retention.crud_audits_days)}
         {--telescope-hours=48 : Hours to retain telescope entries}
-        {--dry-run : Show what would be deleted without deleting}';
-
-    protected $description = 'Purge expired audit records and telescope entries based on retention policy';
-
+        {--dry-run : Show what would be deleted without deleting}')]
+class PurgeExpiredDataCommand extends Command
+{
     public function handle(): int
     {
         $dryRun = $this->option('dry-run');
