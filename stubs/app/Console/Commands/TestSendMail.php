@@ -5,15 +5,15 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Mail\DefaultMail;
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
 
+#[Description('Send test email to given ')]
+#[Signature('app:test-send-mail {email} {--queue=sync : Type of queue. Default is sync.}')]
 class TestSendMail extends Command
 {
-    protected $signature = 'app:test-send-mail {email} {--queue=sync : Type of queue. Default is sync.}';
-
-    protected $description = 'Send test email to given ';
-
     /**
      * Execute the console command.
      */

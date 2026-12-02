@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace App\Console\Commands\Reload;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
+#[Description('Reload Database')]
+#[Signature('reload:db
+                                {--m|demo : Seed demo data}
+                                {--d|dev : Seed development data}')]
 class DatabaseCommand extends Command
 {
-    protected $signature = 'reload:db
-                                {--m|demo : Seed demo data}
-                                {--d|dev : Seed development data}';
-
-    protected $description = 'Reload Database';
-
     /**
      * Execute the console command.
      */

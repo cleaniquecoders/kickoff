@@ -12,12 +12,16 @@ use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
+/**
+ * @property-read Collection<int|string, \Illuminate\Database\Eloquent\Collection<int, Permission>> $permissions
+ */
 class Show extends Component
 {
     use AuthorizesRequests;
 
     public Role $role;
 
+    /** @var array<int, int> */
     public array $selectedPermissions = [];
 
     public function mount(string $uuid): void
@@ -26,6 +30,7 @@ class Show extends Component
         $this->selectedPermissions = $this->role->permissions->pluck('id')->toArray();
     }
 
+    /** @return Collection<int|string, \Illuminate\Database\Eloquent\Collection<int, Permission>> */
     #[Computed]
     public function permissions(): Collection
     {

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actions\Builder;
 
-use App\Actions\Builder\Menu\Base as MenuBase;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -120,7 +119,7 @@ class Breadcrumb
      *
      * @return array<int, string>
      */
-    private static function sources(): array
+    private function sources(): array
     {
         return array_values(array_unique(array_merge(
             (array) config('menu.sections', ['administration']),
@@ -134,7 +133,7 @@ class Breadcrumb
      */
     private function resolveByUrl(string $url): bool
     {
-        foreach (self::sources() as $source) {
+        foreach ($this->sources() as $source) {
             $menu = menu($source);
 
             $path = $this->search($menu->menus()->all(), $url);
@@ -145,7 +144,7 @@ class Breadcrumb
 
             $crumbs = $this->rootCrumb();
 
-            if ($menu instanceof MenuBase && $menu->hasHeadingLabel()) {
+            if ($menu->hasHeadingLabel()) {
                 $crumbs[] = ['label' => (string) $menu->getHeadingLabel(), 'url' => $menu->getHeadingUrl()];
             }
 

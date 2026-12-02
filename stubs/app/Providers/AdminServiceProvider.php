@@ -32,7 +32,7 @@ class AdminServiceProvider extends ServiceProvider
         $this->defineGates();
     }
 
-    private function defineGates()
+    private function defineGates(): void
     {
         $this->defineMainAccessGates();
         $this->defineUserManagementGates();

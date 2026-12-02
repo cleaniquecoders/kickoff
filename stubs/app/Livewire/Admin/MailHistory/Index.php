@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\MailHistory;
 
 use CleaniqueCoders\MailHistory\Models\MailHistory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\View\View;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -72,7 +73,8 @@ class Index extends Component
      */
     public static function header(Model $mail, string $name): ?string
     {
-        $headers = is_array($mail->headers) ? $mail->headers : [];
+        $headers = $mail->getAttribute('headers');
+        $headers = is_array($headers) ? $headers : [];
         $prefix = strtolower($name).':';
 
         foreach ($headers as $line) {
@@ -115,7 +117,7 @@ class Index extends Component
         $names = [];
 
         foreach ($matches as $m) {
-            $name = trim($m[1] !== '' ? $m[1] : ($m[2] ?? ''));
+            $name = trim(($m[1] ?? '') !== '' ? $m[1] : ($m[2] ?? ''));
 
             if ($name !== '') {
                 $names[] = $name;
@@ -125,7 +127,7 @@ class Index extends Component
         return array_values(array_unique($names));
     }
 
-    public function render()
+    public function render(): View
     {
         $model = config('mailhistory.model', MailHistory::class);
 

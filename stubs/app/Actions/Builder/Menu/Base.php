@@ -18,6 +18,7 @@ abstract class Base implements AuthorizedMenuBuilder, Builder, HeadingMenuBuilde
 
     private ?string $railLabel = null;
 
+    /** @var Collection<int, non-empty-array<string, mixed>> */
     protected Collection $menus;
 
     protected ?string $headingLabel = null;
@@ -36,6 +37,8 @@ abstract class Base implements AuthorizedMenuBuilder, Builder, HeadingMenuBuilde
 
     /**
      * Return the list of menus.
+     *
+     * @return Collection<int, non-empty-array<string, mixed>>
      */
     public function menus(): Collection
     {
@@ -44,6 +47,8 @@ abstract class Base implements AuthorizedMenuBuilder, Builder, HeadingMenuBuilde
 
     /**
      * Set the menus collection.
+     *
+     * @param  Collection<int, non-empty-array<string, mixed>>  $menus
      */
     protected function setMenus(Collection $menus): self
     {
@@ -54,6 +59,8 @@ abstract class Base implements AuthorizedMenuBuilder, Builder, HeadingMenuBuilde
 
     /**
      * Add menu items to the collection.
+     *
+     * @param  Collection<int, non-empty-array<string, mixed>>  $menuItems
      */
     protected function addMenuItems(Collection $menuItems): self
     {
@@ -168,8 +175,7 @@ abstract class Base implements AuthorizedMenuBuilder, Builder, HeadingMenuBuilde
             $this->authorization === null => true,
             is_callable($this->authorization) => call_user_func($this->authorization),
             is_string($this->authorization) => Gate::allows($this->authorization),
-            is_bool($this->authorization) => $this->authorization,
-            default => true,
+            default => $this->authorization,
         };
     }
 

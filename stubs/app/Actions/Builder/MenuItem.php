@@ -24,6 +24,7 @@ class MenuItem implements Builder
 
     private string $target = '_self';
 
+    /** @var array<string, mixed> */
     private array $attributes = [];
 
     /** @var array<MenuItem> */
@@ -261,6 +262,6 @@ class MenuItem implements Builder
      */
     public function toJson(int $options = 0): string
     {
-        return json_encode($this->toArray(), $options, 512);
+        return json_encode($this->toArray(), $options | JSON_THROW_ON_ERROR, 512);
     }
 }

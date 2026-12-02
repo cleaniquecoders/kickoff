@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use Illuminate\Console\Attributes\Description;
+use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
+#[Description('Extract all text within the __() helper and output to the /lang/{locale}.json file or a custom path')]
+#[Signature('lang:extract {locale} {path?}')]
 class ExtractLangText extends Command
 {
-    // Define the command signature to accept a locale argument and an optional path
-    protected $signature = 'lang:extract {locale} {path?}';
-
-    protected $description = 'Extract all text within the __() helper and output to the /lang/{locale}.json file or a custom path';
-
     // Execute the command
     public function handle(): int
     {
@@ -52,6 +51,10 @@ class ExtractLangText extends Command
             foreach ($files as $file) {
                 if ($file->isFile() && in_array($file->getExtension(), ['php', 'blade.php'])) {
                     $content = file_get_contents($file->getPathname());
+
+                    if ($content === false) {
+                        continue;
+                    }
 
                     // Regex to find all instances of __()
                     preg_match_all("/__\(\s*[\'\"](.*?)[\'\"]\s*\)/", $content, $matches);

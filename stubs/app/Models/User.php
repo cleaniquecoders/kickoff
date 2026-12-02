@@ -7,10 +7,13 @@ namespace App\Models;
 use App\Enums\UserStatus;
 use CleaniqueCoders\Traitify\Concerns\InteractsWithResourceRoute;
 use CleaniqueCoders\Traitify\Concerns\InteractsWithUuid;
+use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -28,6 +31,9 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\Permission\Traits\HasRoles;
 use Yadahan\AuthenticationLog\AuthenticationLogable;
 
+/**
+ * @property-read Collection<int, Role> $roles
+ */
 #[Fillable(['name', 'email', 'password', 'uuid'])]
 #[Hidden(['password', 'remember_token', 'two_factor_secret', 'two_factor_recovery_codes'])]
 class User extends Authenticatable implements AuditableContract, HasMedia, MustVerifyEmail, PasskeyUser
@@ -35,7 +41,10 @@ class User extends Authenticatable implements AuditableContract, HasMedia, MustV
     use AuditableTrait;
     use AuthenticationLogable;
     use HasApiTokens;
+
+    /** @use HasFactory<UserFactory> */
     use HasFactory;
+
     use HasRoles;
     use Impersonate;
     use InteractsWithMedia;
@@ -81,12 +90,22 @@ class User extends Authenticatable implements AuditableContract, HasMedia, MustV
         };
     }
 
-    public function scopeSuspended(Builder $query): Builder
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    #[Scope]
+    protected function suspended(Builder $query): Builder
     {
         return $query->whereNotNull('suspended_at');
     }
 
-    public function scopeActive(Builder $query): Builder
+    /**
+     * @param  Builder<self>  $query
+     * @return Builder<self>
+     */
+    #[Scope]
+    protected function active(Builder $query): Builder
     {
         return $query->whereNull('suspended_at')->whereNotNull('email_verified_at');
     }

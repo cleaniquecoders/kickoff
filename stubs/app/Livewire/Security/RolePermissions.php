@@ -11,10 +11,14 @@ use Illuminate\View\View;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
+/**
+ * @property-read Collection<int|string, \Illuminate\Database\Eloquent\Collection<int, Permission>> $permissions
+ */
 class RolePermissions extends Component
 {
     public Role $role;
 
+    /** @var array<int, int> */
     public array $selectedPermissions = [];
 
     public function mount(Role $role): void
@@ -23,6 +27,7 @@ class RolePermissions extends Component
         $this->selectedPermissions = $role->permissions->pluck('id')->toArray();
     }
 
+    /** @return Collection<int|string, \Illuminate\Database\Eloquent\Collection<int, Permission>> */
     #[Computed]
     public function permissions(): Collection
     {

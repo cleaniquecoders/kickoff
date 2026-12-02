@@ -99,10 +99,10 @@ class Bliptrace extends Component
 
         $saved = BliptraceSettings::overrides();
 
-        $this->enabled = self::toggleState($saved['enabled'] ?? null);
+        $this->enabled = $this->toggleState($saved['enabled'] ?? null);
 
         foreach (BliptraceSettings::BREADCRUMBS as $source) {
-            $this->breadcrumbs[$source] = self::toggleState($saved["breadcrumbs_{$source}"] ?? null);
+            $this->breadcrumbs[$source] = $this->toggleState($saved["breadcrumbs_{$source}"] ?? null);
         }
 
         foreach (self::SCALARS as $property => $field) {
@@ -141,7 +141,7 @@ class Bliptrace extends Component
         $settings = app(BliptraceSettings::class);
         $before = $settings->toArray();
 
-        $settings->enabled = self::toggleValue($this->enabled);
+        $settings->enabled = $this->toggleValue($this->enabled);
 
         if ($this->clearKey) {
             $settings->key = null;
@@ -165,7 +165,7 @@ class Bliptrace extends Component
         $settings->max_breadcrumbs = $int($this->maxBreadcrumbs);
 
         foreach (BliptraceSettings::BREADCRUMBS as $source) {
-            $settings->{"breadcrumbs_{$source}"} = self::toggleValue($this->breadcrumbs[$source] ?? '');
+            $settings->{"breadcrumbs_{$source}"} = $this->toggleValue($this->breadcrumbs[$source] ?? '');
         }
 
         $settings->ignore_exceptions = $this->lines($this->ignoreExceptions) ?: null;
@@ -272,7 +272,7 @@ class Bliptrace extends Component
     }
 
     /** Settings value (true/false/null) => form value ('on'/'off'/''). */
-    private static function toggleState(?bool $value): string
+    private function toggleState(?bool $value): string
     {
         return match ($value) {
             true => 'on',
@@ -281,7 +281,7 @@ class Bliptrace extends Component
         };
     }
 
-    private static function toggleValue(string $state): ?bool
+    private function toggleValue(string $state): ?bool
     {
         return match ($state) {
             'on' => true,
