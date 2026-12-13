@@ -62,6 +62,25 @@
         <x-card>
             <x-card.header>
                 <div class="flex items-center">
+                    <x-lucide-shield-check class="h-6 w-6 text-brand-500 me-3" />
+                    <flux:heading size="lg">Bot protection</flux:heading>
+                </div>
+            </x-card.header>
+            <x-card.body>
+                <p class="text-sm text-zinc-600 dark:text-zinc-400">
+                    Cloudflare Turnstile on the sign-up form.
+                </p>
+            </x-card.body>
+            <x-card.footer>
+                <flux:button variant="primary" :href="route('admin.settings.turnstile')" wire:navigate>
+                    Configure
+                </flux:button>
+            </x-card.footer>
+        </x-card>
+
+        <x-card>
+            <x-card.header>
+                <div class="flex items-center">
                     <x-lucide-life-buoy class="h-6 w-6 text-brand-500 me-3" />
                     <flux:heading size="lg">Support</flux:heading>
                 </div>
