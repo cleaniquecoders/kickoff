@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureUserIsNotSuspended;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\TrustCloudflareClientIp;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -25,6 +26,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // read per request by the framework's TrustProxies middleware. Do not call
         // trustProxies(at: '*') here: it applies in production too, letting any
         // client spoof X-Forwarded-For past IP-keyed throttles and audit logs.
+        // Behind Cloudflare, TRUST_CLOUDFLARE=true; this middleware then takes the
+        // visitor from CF-Connecting-IP on requests that came from a Cloudflare edge.
+        $middleware->append(TrustCloudflareClientIp::class);
 
         $middleware->append(SecurityHeaders::class);
 
