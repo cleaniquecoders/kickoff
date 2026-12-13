@@ -2,6 +2,8 @@
 
 All notable changes to `kickoff` will be documented in this file.
 
+## Unreleased
+
 ## 1.42.0 - 2026-12-13
 
 ### Security
@@ -35,8 +37,6 @@ For Turnstile, copy `app/Settings/TurnstileSettings.php`, `app/Rules/Turnstile.p
 `app/Livewire/Admin/Settings/Turnstile.php` + its view, `components/turnstile.blade.php`, the
 `turnstile` settings migration and the `security.turnstile` config block; add the route, menu child,
 settings-hub card, the `GuardRegistration` and `SecurityHeaders` hunks, and run `php artisan migrate`.
-
-## Unreleased
 
 ## 1.41.1 - 2026-12-02
 
