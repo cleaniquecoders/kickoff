@@ -4,6 +4,24 @@ All notable changes to `kickoff` will be documented in this file.
 
 ## Unreleased
 
+### Security
+
+- **Registration bot guards** (#76). Fortify's `POST /register` had no throttle. New
+  `App\Http\Middleware\GuardRegistration` (on every Fortify route via `fortify.middleware`, acts only
+  on registration) runs a `register` rate limiter (5/hour + 10/day per IP, 3/hour per email), a
+  honeypot field, a 3-second minimum fill time from opening `/register`, and rejects a bare "Test"
+  name. `User::sendEmailVerificationNotification()` now sends one verification email per address per
+  5 minutes. All limits live in `config/fortify.php` `registration.*` (`REGISTER_LIMIT_PER_IP`,
+  `REGISTER_LIMIT_PER_IP_DAILY`, `REGISTER_LIMIT_PER_EMAIL`, `REGISTER_MIN_FILL_SECONDS`,
+  `VERIFICATION_RESEND_MINUTES`).
+
+### Upgrading an existing app
+
+Copy `app/Http/Middleware/GuardRegistration.php`, add it to `fortify.middleware` with the
+`registration` block, add the `register` limiter to `AppServiceProvider::boot()`, the honeypot
+`<div>` to `livewire/auth/register.blade.php` and the `User` override. Tests that post to
+`register.store` need a session clock (`withSession([GuardRegistration::STARTED_AT => now()->subMinute()->getTimestamp()])`).
+
 ## 1.41.1 - 2026-12-02
 
 ### Changed
