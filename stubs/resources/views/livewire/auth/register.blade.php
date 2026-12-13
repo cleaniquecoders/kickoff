@@ -9,6 +9,12 @@
 
         <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
             @csrf
+
+            {{-- Honeypot: hidden from humans, bots fill it --}}
+            <div class="hidden" aria-hidden="true">
+                <input type="text" name="website" tabindex="-1" autocomplete="off" />
+            </div>
+
             <!-- Name -->
             <flux:input
                 name="name"
