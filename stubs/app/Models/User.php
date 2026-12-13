@@ -8,6 +8,7 @@ use App\Enums\UserStatus;
 use CleaniqueCoders\Traitify\Concerns\InteractsWithResourceRoute;
 use CleaniqueCoders\Traitify\Concerns\InteractsWithUuid;
 use Database\Factories\UserFactory;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Lab404\Impersonate\Models\Impersonate;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -131,5 +133,20 @@ class User extends Authenticatable implements AuditableContract, HasMedia, MustV
             ->take(2)
             ->map(fn ($word) => Str::substr($word, 0, 1))
             ->implode('');
+    }
+
+    /**
+     * One verification email per address per window, whatever triggers it
+     * (sign-up, the resend button), so a flood of fake sign-ups or resend
+     * clicks cannot turn the app into a mail cannon.
+     */
+    public function sendEmailVerificationNotification(): void
+    {
+        RateLimiter::attempt(
+            'verification-mail:'.sha1(Str::lower($this->getEmailForVerification())),
+            1,
+            fn () => $this->notify(new VerifyEmail),
+            (int) config('fortify.registration.verification_resend_minutes') * 60,
+        );
     }
 }
