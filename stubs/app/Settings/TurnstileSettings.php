@@ -12,7 +12,7 @@ use Spatie\LaravelSettings\Settings;
  * A null field is "not set here" and falls back to the TURNSTILE_* env var
  * (config/security.php). The secret is encrypted at rest and never rendered.
  *
- * @property bool|null   $enabled
+ * @property bool|null $enabled
  * @property string|null $site_key
  * @property string|null $secret_key
  */
