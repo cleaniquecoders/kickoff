@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\GuardRegistration;
 use Laravel\Fortify\Features;
 
 return [
@@ -74,6 +75,38 @@ return [
     */
 
     'views' => true,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Fortify Route Middleware
+    |--------------------------------------------------------------------------
+    |
+    | GuardRegistration throttles and bot-checks the public sign-up form and
+    | lets every other Fortify route straight through.
+    |
+    */
+
+    'middleware' => ['web', GuardRegistration::class],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Registration Bot Guards
+    |--------------------------------------------------------------------------
+    |
+    | Limits for the public sign-up form (App\Http\Middleware\GuardRegistration)
+    | and for verification emails (one per address per window, App\Models\User).
+    | Scripted sign-ups rotate IPs and pace themselves under an hourly cap, so
+    | the daily cap is the one that bites.
+    |
+    */
+
+    'registration' => [
+        'per_ip_per_hour' => (int) env('REGISTER_LIMIT_PER_IP', 5),
+        'per_ip_per_day' => (int) env('REGISTER_LIMIT_PER_IP_DAILY', 10),
+        'per_email_per_hour' => (int) env('REGISTER_LIMIT_PER_EMAIL', 3),
+        'min_fill_seconds' => (int) env('REGISTER_MIN_FILL_SECONDS', 3),
+        'verification_resend_minutes' => (int) env('VERIFICATION_RESEND_MINUTES', 5),
+    ],
 
     /*
     |--------------------------------------------------------------------------

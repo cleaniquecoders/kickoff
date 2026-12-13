@@ -12,9 +12,13 @@ use App\Settings\NotificationSettings;
 use App\Settings\SeoSettings;
 use Bliptrace\Laravel\BliptraceServiceProvider;
 use CleaniqueCoders\ArtisanRunner\Livewire\CommandRunner;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Features;
 use Livewire\Livewire;
@@ -69,6 +73,13 @@ class AppServiceProvider extends ServiceProvider
 
             return $rule;
         });
+
+        // Public sign-up (App\Http\Middleware\GuardRegistration): per IP and per email.
+        RateLimiter::for('register', fn (Request $request) => [
+            Limit::perHour((int) config('fortify.registration.per_ip_per_hour'))->by('ip:'.$request->ip()),
+            Limit::perDay((int) config('fortify.registration.per_ip_per_day'))->by('ip-day:'.$request->ip()),
+            Limit::perHour((int) config('fortify.registration.per_email_per_hour'))->by('email:'.sha1(Str::lower(trim((string) $request->input('email'))))),
+        ]);
 
         $this->applyDatabaseSettings();
         $this->registerVendorLivewireNamespaces();
