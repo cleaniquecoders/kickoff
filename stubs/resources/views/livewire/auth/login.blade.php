@@ -43,6 +43,8 @@
                 @endif
             </div>
 
+            <x-turnstile />
+
             <!-- Remember Me -->
             <flux:checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" />
 

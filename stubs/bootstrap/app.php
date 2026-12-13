@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureUserIsNotSuspended;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\VerifyTurnstile;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -30,13 +31,15 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->appendToGroup('web', EnsureUserIsNotSuspended::class);
 
-        // Written by JS for the sidebar rail toggle; must stay readable server-side.
-        $middleware->encryptCookies(except: ['sidebar_collapsed', 'nav_panel']);
+        // Written by JS for the rail panel pin; must stay readable server-side.
+        $middleware->encryptCookies(except: ['nav_panel']);
 
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
+            // Cloudflare Turnstile on an app's own public form routes (non-GET requests).
+            'turnstile' => VerifyTurnstile::class,
         ]);
 
         // Redis-backed throttling is shared state across processes — in tests it

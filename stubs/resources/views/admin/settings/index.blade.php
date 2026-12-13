@@ -68,7 +68,7 @@
             </x-card.header>
             <x-card.body>
                 <p class="text-sm text-zinc-600 dark:text-zinc-400">
-                    Cloudflare Turnstile on the sign-up form.
+                    Cloudflare Turnstile on sign-up, log in and password reset.
                 </p>
             </x-card.body>
             <x-card.footer>

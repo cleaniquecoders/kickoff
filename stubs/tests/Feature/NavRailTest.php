@@ -13,44 +13,67 @@ beforeEach(function () {
     $this->admin->assignRole('superadmin');
 });
 
-it('keeps the plain sidebar with a single section', function () {
-    actingAs($this->admin)->get(route('dashboard'))
+it('gives the rail to a user who can see no section', function () {
+    actingAs(User::factory()->create())->get(route('dashboard'))
         ->assertOk()
-        ->assertDontSeeHtml('data-nav-area')
+        ->assertSeeHtml('x-data="navShell"')
+        ->assertDontSeeHtml('data-nav-area="administration"')
         ->assertSeeHtml('id="nav-palette-pages"');
 });
 
-it('switches to the rail at two sections', function () {
-    config(['menu.sections' => ['administration', 'sidebar-footer']]);
-
+it('gives the rail to an admin with a single section', function () {
     actingAs($this->admin)->get(route('dashboard'))
         ->assertOk()
-        ->assertSeeHtml('data-nav-area="administration"')
-        ->assertSeeHtml('data-nav-area="sidebar-footer"');
+        ->assertSeeHtml('data-nav-area="administration"');
 });
 
-it('counts only the sections this user can see', function () {
-    config(['menu.sections' => ['administration', 'sidebar-footer']]);
+it('makes global pages labelled rail areas before the sections, with no panel', function () {
+    config(['menu.globals' => ['sidebar', 'sidebar-footer']]);
+    actingAs($this->admin);
 
-    actingAs(User::factory()->create());
+    $nav = NavRail::resolve();
+    $landings = array_column($nav['areas'], 'landing');
 
-    expect(NavRail::resolve()['rail'])->toBeFalse();
+    expect($landings)->toContain(route('documentation'))
+        ->not->toContain(route('dashboard'))
+        ->not->toContain(route('notifications.index'))
+        ->and(end($landings))->toBe(route('admin.index'))
+        ->and(collect($nav['areas'])->firstWhere('landing', route('documentation')))
+        ->hasPanel->toBeFalse()
+        ->label->toBe(__('Documentation'));
+});
+
+it('keeps notifications as the only foot icon', function () {
+    actingAs($this->admin);
+
+    expect(array_column(NavRail::resolve()['globals'], 'url'))->toBe([route('notifications.index')]);
+});
+
+it('marks a global page area current on its own page', function () {
+    config(['menu.globals' => ['sidebar', 'sidebar-footer']]);
+    actingAs($this->admin);
+    app()->instance('request', Request::create(route('documentation')));
+
+    $nav = NavRail::resolve();
+
+    expect($nav['current']['landing'])->toBe(route('documentation'))
+        ->and(collect($nav['areas'])->where('current', true))->toHaveCount(1);
 });
 
 it('marks the area that owns the current page', function () {
-    config(['menu.sections' => ['administration', 'sidebar-footer']]);
     actingAs($this->admin);
     app()->instance('request', Request::create(route('admin.index')));
 
     expect(NavRail::resolve()['current']['key'])->toBe('administration');
 });
 
-it('keeps the dashboard out of the rail globals but in the palette', function () {
+it('keeps the dashboard out of the rail but in the palette', function () {
     actingAs($this->admin);
 
     $nav = NavRail::resolve();
 
     expect(array_column($nav['globals'], 'url'))->not->toContain(route('dashboard'))
+        ->and(array_column($nav['areas'], 'landing'))->not->toContain(route('dashboard'))
         ->and(array_column($nav['pages'], 'url'))->toContain(route('dashboard'));
 });
 

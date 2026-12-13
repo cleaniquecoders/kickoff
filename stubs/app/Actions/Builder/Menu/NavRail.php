@@ -4,11 +4,14 @@ declare(strict_types=1);
 
 namespace App\Actions\Builder\Menu;
 
+use Illuminate\Support\Str;
+
 /**
- * The sidebar, resolved for one request.
+ * The sidebar rail, resolved for one request. Every signed-in user gets the rail.
  *
- * The rail takes over once a user can see MIN_AREAS sections; below that the plain
- * sidebar is the better fit, because a rail with one icon is only wasted width.
+ * Rail areas, top to bottom: the leaf pages of `menu.globals` (labelled, no panel)
+ * then the `menu.sections` (a panel when they hold more than one page). Dashboard
+ * has no area because the logo links to it; Notifications stays an icon at the foot.
  *
  * Nothing here decides access. The builders have already dropped every page the
  * user may not open, and routes keep their own gates: hiding a row is presentation,
@@ -16,11 +19,8 @@ namespace App\Actions\Builder\Menu;
  */
 class NavRail
 {
-    public const MIN_AREAS = 2;
-
     /**
      * @return array{
-     *     rail: bool,
      *     areas: array<int, array<string, mixed>>,
      *     current: array<string, mixed>|null,
      *     globals: array<int, array<string, mixed>>,
@@ -33,26 +33,41 @@ class NavRail
         $sections = SectionResolver::resolve()['sections'];
         $owner = collect($sections)->where('matchLen', '>', 0)->sortByDesc('matchLen')->first();
 
-        $areas = array_map(fn (array $section): array => [
+        $globals = self::leaves(self::items('menu.globals'));
+        $help = self::leaves(self::items('menu.footer'));
+
+        // The logo is the way home, so the dashboard needs no area of its own.
+        $pageLeaves = array_filter($globals, fn (array $page): bool => ! in_array($page['url'], [route('dashboard'), route('notifications.index')], true));
+        $pageAreas = array_map(fn (array $page): array => [
+            'key' => 'page-'.Str::slug((string) parse_url((string) $page['url'], PHP_URL_PATH)),
+            'label' => $page['label'],
+            'heading' => $page['label'],
+            'icon' => $page['icon'] ?? 'circle',
+            'landing' => $page['url'],
+            'current' => (bool) ($page['active'] ?? false),
+            'items' => [],
+            'hasPanel' => false,
+        ], array_values($pageLeaves));
+        $onPage = collect($pageAreas)->contains('current', true);
+
+        $sectionAreas = array_map(fn (array $section): array => [
             'key' => $section['key'],
             'label' => $section['railLabel'],
             'heading' => $section['label'],
             'icon' => $section['icon'],
             'landing' => $section['landing'],
-            'current' => $owner !== null && $owner['key'] === $section['key'],
+            'current' => ! $onPage && $owner !== null && $owner['key'] === $section['key'],
             'items' => $section['items']->all(),
             'hasPanel' => $section['items']->count() > 1,
         ], $sections);
 
-        $globals = self::leaves(self::items('menu.globals'));
-        $help = self::leaves(self::items('menu.footer'));
+        $areas = [...$pageAreas, ...$sectionAreas];
 
         return [
-            'rail' => count($areas) >= self::MIN_AREAS,
             'areas' => $areas,
             'current' => collect($areas)->firstWhere('current', true),
-            // The logo is the way home, so the dashboard needs no row of its own.
-            'globals' => array_values(array_filter($globals, fn (array $page): bool => $page['url'] !== route('dashboard'))),
+            // Foot icons: Notifications only; every other global page is a rail area.
+            'globals' => array_values(array_filter($globals, fn (array $page): bool => $page['url'] === route('notifications.index'))),
             'help' => $help,
             'pages' => self::pages($areas, $globals, $help),
         ];

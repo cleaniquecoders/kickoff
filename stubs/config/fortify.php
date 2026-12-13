@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\GuardRegistration;
+use App\Http\Middleware\VerifyTurnstile;
 use Laravel\Fortify\Features;
 
 return [
@@ -81,12 +82,13 @@ return [
     | Fortify Route Middleware
     |--------------------------------------------------------------------------
     |
-    | GuardRegistration throttles and bot-checks the public sign-up form and
-    | lets every other Fortify route straight through.
+    | GuardRegistration throttles and bot-checks the public sign-up form.
+    | VerifyTurnstile then checks Cloudflare Turnstile on log in, forgot password
+    | and reset password when it is switched on. Every other route passes through.
     |
     */
 
-    'middleware' => ['web', GuardRegistration::class],
+    'middleware' => ['web', GuardRegistration::class, VerifyTurnstile::class.':fortify'],
 
     /*
     |--------------------------------------------------------------------------
