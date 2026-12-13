@@ -1,4 +1,5 @@
-{{-- Rail + panel sidebar, used once a user can see two or more sections (NavRail).
+{{-- Rail + panel sidebar for every signed-in user (NavRail). Areas: global pages first
+     (labelled, no panel), then sections (a panel when they hold more than one page).
      Below 1024px there is no rail: Flux's stashable sidebar becomes the drawer. --}}
 @props(['nav'])
 
@@ -36,7 +37,7 @@
                     x-on:click="go($event)" x-on:mouseenter="intent('{{ $area['key'] }}')" x-on:mouseleave="cancelIntent()"
                     x-on:focus="cancelIntent()" x-on:keydown.arrow-right.prevent="openFromKey('{{ $area['key'] }}')"
                     title="{{ $area['heading'] }}" aria-label="{{ $area['heading'] }}"
-                    @if ($area['current']) aria-current="true" @endif
+                    @if ($area['current']) aria-current="{{ $area['items'] === [] ? 'page' : 'true' }}" @endif
                     class="{{ $areaLink }}">
                     <flux:icon :icon="$area['icon']" class="size-5" />
                     <span class="max-w-full truncate px-0.5" aria-hidden="true">{{ $area['label'] }}</span>

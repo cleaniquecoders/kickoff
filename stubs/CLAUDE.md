@@ -1065,14 +1065,16 @@ php artisan operations:status            # Show ran/pending operations
 
 ### Sidebar
 
-> **Gotcha:** A second entry in `config/menu.php` `sections` switches every user who can see
-> both to the rail + panel (`NavRail`). Hiding a row is presentation, never authorization:
-> routes keep their own gates. See `docs/02-development/09-sidebar.md`.
+> **Gotcha:** Every signed-in user gets the rail + panel (`NavRail`). Each page in a
+> `config/menu.php` `globals` builder becomes a labelled rail area (except Dashboard, which the
+> logo links to, and Notifications, a foot icon), so keep `globals` short. Hiding a row is
+> presentation, never authorization: routes keep their own gates. See
+> `docs/02-development/09-sidebar.md`.
 
 ### Cookies Written by JavaScript
 
 > **Gotcha:** Laravel encrypts cookies by default, so a cookie written by JavaScript
-> (e.g. the sidebar's `sidebar_collapsed` toggle state) comes back as `null` from
+> (e.g. the rail panel's `nav_panel` pin state) comes back as `null` from
 > `request()->cookie()` unless excluded:
 > `$middleware->encryptCookies(except: ['cookie_name'])` in `bootstrap/app.php`.
 > Prefer a plain cookie over localStorage when Blade needs the value server-side
