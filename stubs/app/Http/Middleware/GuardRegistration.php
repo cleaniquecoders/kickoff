@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Http\Middleware;
 
+use App\Rules\Turnstile;
+use App\Settings\TurnstileSettings;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Middleware\ThrottleRequests;
@@ -17,8 +19,9 @@ use Symfony\Component\HttpFoundation\Response;
  * Opening /register starts a clock in the session. Posting it runs the
  * `register` rate limiter (AppServiceProvider), then rejects a filled
  * honeypot, a post with no clock or faster than a person can type, and a
- * bare "Test" name. Runs on every Fortify route (config/fortify.php), so it
- * survives route:cache; anything that is not registration passes straight through.
+ * bare "Test" name, then checks Cloudflare Turnstile when it is switched on
+ * (TurnstileSettings::active()). Runs on every Fortify route (config/fortify.php),
+ * so it survives route:cache; anything that is not registration passes straight through.
  */
 class GuardRegistration
 {
@@ -52,6 +55,14 @@ class GuardRegistration
             ], [
                 'name.not_regex' => __('Please enter your real name.'),
             ])->validate();
+
+            if (app(TurnstileSettings::class)->active()) {
+                Validator::make($request->only(Turnstile::FIELD), [
+                    Turnstile::FIELD => ['required', 'string', new Turnstile($request->ip())],
+                ], [
+                    Turnstile::FIELD.'.required' => __('Please complete the security check.'),
+                ])->validate();
+            }
 
             return $next($request);
         }, 'register');
