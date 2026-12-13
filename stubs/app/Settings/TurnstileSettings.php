@@ -7,7 +7,7 @@ namespace App\Settings;
 use Spatie\LaravelSettings\Settings;
 
 /**
- * Cloudflare Turnstile on the public sign-up form (Admin > Settings > Bot protection).
+ * Cloudflare Turnstile on the public auth forms (sign-up, log in, forgot and reset password) (Admin > Settings > Bot protection).
  *
  * A null field is "not set here" and falls back to the TURNSTILE_* env var
  * (config/security.php). The secret is encrypted at rest and never rendered.
@@ -47,7 +47,7 @@ class TurnstileSettings extends Settings
         return $this->secret_key ?: (config('security.turnstile.secret_key') ?: null);
     }
 
-    /** Off until switched on and both keys are set; when off, sign-up behaves as before. */
+    /** Off until switched on and both keys are set; when off, the forms behave as before. */
     public function active(): bool
     {
         return (bool) ($this->enabled ?? config('security.turnstile.enabled'))

@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureUserIsNotSuspended;
 use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\VerifyTurnstile;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -37,6 +38,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
+            // Cloudflare Turnstile on an app's own public form routes (non-GET requests).
+            'turnstile' => VerifyTurnstile::class,
         ]);
 
         // Redis-backed throttling is shared state across processes — in tests it

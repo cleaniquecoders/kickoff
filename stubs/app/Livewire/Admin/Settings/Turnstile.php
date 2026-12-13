@@ -10,7 +10,7 @@ use Livewire\Attributes\Layout;
 use Livewire\Component;
 
 /**
- * Admin > Settings > Bot protection (Cloudflare Turnstile on /register).
+ * Admin > Settings > Bot protection (Cloudflare Turnstile on the public auth forms).
  *
  * The secret key is write-only: the stored value is never put on a public
  * property, so it never reaches the browser. A blank secret keeps the saved one.
