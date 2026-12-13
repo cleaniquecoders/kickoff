@@ -2,6 +2,40 @@
 
 All notable changes to `kickoff` will be documented in this file.
 
+## 1.42.0 - 2026-12-13
+
+### Security
+
+- **Registration bot guards** (#76). Fortify's `POST /register` had no throttle. New
+  `App\Http\Middleware\GuardRegistration` (on every Fortify route via `fortify.middleware`, acts only
+  on registration) runs a `register` rate limiter (5/hour + 10/day per IP, 3/hour per email), a
+  honeypot field, a 3-second minimum fill time from opening `/register`, and rejects a bare "Test"
+  name. `User::sendEmailVerificationNotification()` now sends one verification email per address per
+  5 minutes. All limits live in `config/fortify.php` `registration.*` (`REGISTER_LIMIT_PER_IP`,
+  `REGISTER_LIMIT_PER_IP_DAILY`, `REGISTER_LIMIT_PER_EMAIL`, `REGISTER_MIN_FILL_SECONDS`,
+  `VERIFICATION_RESEND_MINUTES`).
+- **Cloudflare Turnstile on sign-up** (#76). `<x-turnstile />` on `livewire/auth/register` and an
+  `App\Rules\Turnstile` check in `GuardRegistration` (siteverify with the HTTP client, 5s timeout,
+  sends `remoteip`). Off until switched on with both keys set; when off, sign-up is unchanged. Fails
+  open: a timeout, connection error or 5xx from Cloudflare allows the sign-up and logs a warning (the
+  limiter and honeypot still apply); an invalid token is rejected. Configured at **Admin > Settings >
+  Bot protection** (`admin.settings.turnstile`, `manage.settings`) through `App\Settings\TurnstileSettings`
+  (secret encrypted and never rendered), falling back to `security.turnstile.*` (`TURNSTILE_ENABLED`,
+  `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `TURNSTILE_TIMEOUT`). The CSP allows
+  `https://challenges.cloudflare.com` for `script-src` and `frame-src` only while Turnstile is active.
+
+### Upgrading an existing app
+
+Copy `app/Http/Middleware/GuardRegistration.php`, add it to `fortify.middleware` with the
+`registration` block, add the `register` limiter to `AppServiceProvider::boot()`, the honeypot
+`<div>` to `livewire/auth/register.blade.php` and the `User` override. Tests that post to
+`register.store` need a session clock (`withSession([GuardRegistration::STARTED_AT => now()->subMinute()->getTimestamp()])`).
+
+For Turnstile, copy `app/Settings/TurnstileSettings.php`, `app/Rules/Turnstile.php`,
+`app/Livewire/Admin/Settings/Turnstile.php` + its view, `components/turnstile.blade.php`, the
+`turnstile` settings migration and the `security.turnstile` config block; add the route, menu child,
+settings-hub card, the `GuardRegistration` and `SecurityHeaders` hunks, and run `php artisan migrate`.
+
 ## Unreleased
 
 ## 1.41.1 - 2026-12-02
@@ -53,7 +87,7 @@ silently ignored.
 - `BliptraceSettings::apply()` now runs as a `booting` callback on the SDK's service provider
   (registered in `AppServiceProvider::register()`), not in `AppServiceProvider::boot()`: the SDK
   registers its breadcrumb listeners in its own `boot()`, so UI values must be applied first.
-- **`composer test` runs in parallel** in generated apps: ~15s instead of ~24s for 210 tests.
+- **`composer test` runs in parallel** in generated apps: \~15s instead of \~24s for 210 tests.
   `test-parallel` is renamed `test-serial`; CI runs `pest --parallel` (#73).
 - CI tests PHP 8.6 alongside 8.5; dev dependencies bumped (Pest 5.3, PHPStan 2.3, Larastan 3.15,
   Rector 2.9, Symfony 8.2) (#68, #69).
@@ -177,7 +211,7 @@ Hard-won lessons from a production Kickoff app, folded back into the baseline. T
 
 ### Fixed
 
-- **`composer test` no longer defaults to `--tia`.** Test Impact Analysis has to *record* per-test coverage before it can skip anything, so it needs a coverage driver — it is not zero-config. Under Xdebug a cold record of a mid-sized suite runs to ~90 minutes, and Composer's default 300-second process timeout kills it part way through, leaving `worker-edges-*.json` and no `graph.json`: an unusable graph, so the next run re-records from scratch and hits the same wall, forever. TIA moves to opt-in `test-tia` / `test-tia-fresh`, carrying `Composer\Config::disableProcessTimeout` and `PHP_INI_SCAN_DIR=build/php-ini`. Every test script now pins `XDEBUG_MODE` via `@putenv`, so a machine with `xdebug.mode=coverage` cannot silently impose a ~3x tax. Adds `test-parallel`. **Existing projects should patch this even if nothing else in `composer.json` has drifted.**
+- **`composer test` no longer defaults to `--tia`.** Test Impact Analysis has to *record* per-test coverage before it can skip anything, so it needs a coverage driver — it is not zero-config. Under Xdebug a cold record of a mid-sized suite runs to \~90 minutes, and Composer's default 300-second process timeout kills it part way through, leaving `worker-edges-*.json` and no `graph.json`: an unusable graph, so the next run re-records from scratch and hits the same wall, forever. TIA moves to opt-in `test-tia` / `test-tia-fresh`, carrying `Composer\Config::disableProcessTimeout` and `PHP_INI_SCAN_DIR=build/php-ini`. Every test script now pins `XDEBUG_MODE` via `@putenv`, so a machine with `xdebug.mode=coverage` cannot silently impose a \~3x tax. Adds `test-parallel`. **Existing projects should patch this even if nothing else in `composer.json` has drifted.**
 - **`[x-cloak] { display: none !important; }` added to `resources/css/app.css`.** `x-cloak` is only an attribute Alpine removes on init — the hiding is entirely that rule. Without it every `x-show="false"` element renders **visible on first paint** and disappears a moment later. 2FA challenges, tab panels and disclosure bodies were all flashing their hidden state; nothing errors, so no test catches it.
 - **`seed:prepare` now forwards `--force`.** It is the production install path and runs unattended with no TTY, where `db:seed` printed the "APPLICATION IN PRODUCTION" prompt, cancelled, and **exited 0** — leaving a migrated but unseeded database (no roles, no superadmin, no way to log in) and a caller that believed it succeeded. `seed:dev` / `seed:demo` take an opt-in `--force` and return the exit code rather than swallowing it.
 
@@ -186,7 +220,7 @@ Hard-won lessons from a production Kickoff app, folded back into the baseline. T
 - **`build/php-ini/`** — pcov ini, a `build-pcov.sh` that compiles the extension where no build is published for the current PHP, and a README explaining why `PHP_INI_SCAN_DIR` rather than `php -d` (ParaTest spawns its workers without the parent's `-d` flags). Plus `build/reset-tia.php` for `test-tia-fresh`.
 - **`PASSKEYS_USER_HANDLE_SECRET` in `.env.example`.** `config/passkeys.php` derives the WebAuthn user handle from `APP_KEY`, so rotating the key silently invalidates every registered passkey. Pinning the secret decouples the two.
 - **`/.claude/worktrees/` in the stub `.gitignore`.** Agent worktrees are transient nested checkouts; one working project was found carrying over 100,000 files there.
-- **~35 new gotchas in `stubs/CLAUDE.md`**, in new sections: Alpine.js, Settings vs `.env`, Seeders, Models & Traitify, Static Analysis (Larastan), Authorization & Tenancy, Database Portability, and Passkeys.
+- **\~35 new gotchas in `stubs/CLAUDE.md`**, in new sections: Alpine.js, Settings vs `.env`, Seeders, Models & Traitify, Static Analysis (Larastan), Authorization & Tenancy, Database Portability, and Passkeys.
 - **`deploy-app` skill** bundled into generated projects — every Kickoff app ships `bin/deploy`.
 
 ### Changed
@@ -353,7 +387,7 @@ Adds a native g8desk support-widget integration to the generated project — no 
 
 ### Fixed
 
-- **Sidebar:** the brand logo is now centred in the collapsed rail. Previously the collapsed header became a column but the logo sat off-centre — the content area is ~72px yet `.app-logo` kept its width plus a leftover `space-x` margin, pushing the mark left of the nav icons. The logo + toggle are now full-width with centred content, `.app-logo` is `width:100%` with zero padding, and its children's margins are zeroed so the mark lands dead-centre with the rail icons. Verified in-browser (mark centre == sidebar centre).
+- **Sidebar:** the brand logo is now centred in the collapsed rail. Previously the collapsed header became a column but the logo sat off-centre — the content area is \~72px yet `.app-logo` kept its width plus a leftover `space-x` margin, pushing the mark left of the nav icons. The logo + toggle are now full-width with centred content, `.app-logo` is `width:100%` with zero padding, and its children's margins are zeroed so the mark lands dead-centre with the rail icons. Verified in-browser (mark centre == sidebar centre).
 
 **Full Changelog**: https://github.com/cleaniquecoders/kickoff/compare/1.31.0...1.31.1
 
@@ -2156,9 +2190,9 @@ bin/sandbox reset
 
 **Impact on Development Speed:**
 
-- **Before**: ~10 min per test iteration (manual setup/teardown)
-- **After**: ~30 sec per test iteration (automated)
-- **Time Saved**: ~95% reduction in testing overhead
+- **Before**: \~10 min per test iteration (manual setup/teardown)
+- **After**: \~30 sec per test iteration (automated)
+- **Time Saved**: \~95% reduction in testing overhead
 - **Result**: More iterations = better quality stubs
 
 ## Laravel Sanctum - 2025-11-02
