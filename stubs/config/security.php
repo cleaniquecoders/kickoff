@@ -71,4 +71,22 @@ return [
         ),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Cloudflare Turnstile
+    |--------------------------------------------------------------------------
+    |
+    | Bot check on the public sign-up form. Defaults only: Admin > Settings >
+    | Bot protection (App\Settings\TurnstileSettings) overrides each value.
+    | Off until enabled AND both keys are set.
+    |
+    */
+
+    'turnstile' => [
+        'enabled' => (bool) env('TURNSTILE_ENABLED', false),
+        'site_key' => env('TURNSTILE_SITE_KEY'),
+        'secret_key' => env('TURNSTILE_SECRET_KEY'),
+        'timeout' => (int) env('TURNSTILE_TIMEOUT', 5),
+    ],
+
 ];

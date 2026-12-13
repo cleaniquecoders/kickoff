@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Settings\G8DeskSettings;
+use App\Settings\TurnstileSettings;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -89,6 +90,12 @@ class SecurityHeaders
 
             foreach (['script-src', 'img-src', 'connect-src', 'frame-src'] as $directive) {
                 $sources[$directive] = [...($sources[$directive] ?? []), $origin];
+            }
+        }
+
+        if (rescue(fn () => app(TurnstileSettings::class)->active(), false, false)) {
+            foreach (['script-src', 'frame-src'] as $directive) {
+                $sources[$directive] = [...($sources[$directive] ?? []), 'https://challenges.cloudflare.com'];
             }
         }
 

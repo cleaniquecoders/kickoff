@@ -1,5 +1,6 @@
 <?php
 
+use App\Settings\TurnstileSettings;
 use Illuminate\Support\Facades\File;
 
 beforeEach(fn () => config(['security.headers.csp' => true]));
@@ -23,6 +24,20 @@ it('allows Google Tag Manager only once an ID is configured', function () {
     expect(cspHeader())
         ->toMatch("/script-src [^;]*https:\/\/www\.googletagmanager\.com/")
         ->toMatch("/frame-src [^;]*https:\/\/www\.googletagmanager\.com/");
+});
+
+it('allows Cloudflare Turnstile only while it is active', function () {
+    expect(cspHeader())->not->toContain('challenges.cloudflare.com');
+
+    $settings = app(TurnstileSettings::class);
+    $settings->enabled = true;
+    $settings->site_key = '1x00000000000000000000AA';
+    $settings->secret_key = '1x0000000000000000000000000000000AA';
+    $settings->save();
+
+    expect(cspHeader())
+        ->toMatch("/script-src [^;]*https:\/\/challenges\.cloudflare\.com/")
+        ->toMatch("/frame-src [^;]*https:\/\/challenges\.cloudflare\.com/");
 });
 
 it('loads no third-party asset the policy does not know about', function () {
