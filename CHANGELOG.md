@@ -14,6 +14,15 @@ All notable changes to `kickoff` will be documented in this file.
   5 minutes. All limits live in `config/fortify.php` `registration.*` (`REGISTER_LIMIT_PER_IP`,
   `REGISTER_LIMIT_PER_IP_DAILY`, `REGISTER_LIMIT_PER_EMAIL`, `REGISTER_MIN_FILL_SECONDS`,
   `VERIFICATION_RESEND_MINUTES`).
+- **Cloudflare Turnstile on sign-up** (#76). `<x-turnstile />` on `livewire/auth/register` and an
+  `App\Rules\Turnstile` check in `GuardRegistration` (siteverify with the HTTP client, 5s timeout,
+  sends `remoteip`). Off until switched on with both keys set; when off, sign-up is unchanged. Fails
+  open: a timeout, connection error or 5xx from Cloudflare allows the sign-up and logs a warning (the
+  limiter and honeypot still apply); an invalid token is rejected. Configured at **Admin > Settings >
+  Bot protection** (`admin.settings.turnstile`, `manage.settings`) through `App\Settings\TurnstileSettings`
+  (secret encrypted and never rendered), falling back to `security.turnstile.*` (`TURNSTILE_ENABLED`,
+  `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`, `TURNSTILE_TIMEOUT`). The CSP allows
+  `https://challenges.cloudflare.com` for `script-src` and `frame-src` only while Turnstile is active.
 
 ### Upgrading an existing app
 
@@ -21,6 +30,11 @@ Copy `app/Http/Middleware/GuardRegistration.php`, add it to `fortify.middleware`
 `registration` block, add the `register` limiter to `AppServiceProvider::boot()`, the honeypot
 `<div>` to `livewire/auth/register.blade.php` and the `User` override. Tests that post to
 `register.store` need a session clock (`withSession([GuardRegistration::STARTED_AT => now()->subMinute()->getTimestamp()])`).
+
+For Turnstile, copy `app/Settings/TurnstileSettings.php`, `app/Rules/Turnstile.php`,
+`app/Livewire/Admin/Settings/Turnstile.php` + its view, `components/turnstile.blade.php`, the
+`turnstile` settings migration and the `security.turnstile` config block; add the route, menu child,
+settings-hub card, the `GuardRegistration` and `SecurityHeaders` hunks, and run `php artisan migrate`.
 
 ## 1.41.1 - 2026-12-02
 
