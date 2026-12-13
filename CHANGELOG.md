@@ -4,6 +4,52 @@ All notable changes to `kickoff` will be documented in this file.
 
 ## Unreleased
 
+## 1.43.0 - 2026-12-13
+
+### Security
+
+- **Cloudflare Turnstile on every public auth form.** Log in (`login.store`), forgot password
+  (`password.email`) and reset password (`password.update`) now check Turnstile too, through the new
+  `App\Http\Middleware\VerifyTurnstile`, added to `fortify.middleware` after `GuardRegistration`
+  as `VerifyTurnstile::class.':fortify'`. Sign-up keeps its check inside `GuardRegistration`, after the
+  honeypot, and is not checked twice. `<x-turnstile />` is on the login form and on new stubs of the
+  starter kit's `livewire/auth/forgot-password` and `livewire/auth/reset-password` views. Same switch,
+  keys and fail-open behaviour as 1.42.0: off until enabled with both keys; a timeout, connection
+  error or 5xx allows the request and logs a warning; an invalid or missing token is rejected.
+- **`turnstile` middleware alias** (`bootstrap/app.php`) so an app can guard its own public form
+  routes: `Route::post('/contact', ...)->middleware('turnstile')` checks that route's non-GET requests
+  while Turnstile is active. Put `<x-turnstile />` inside the form.
+
+### Changed
+
+- **The sidebar rail for every signed-in user.** `NavRail` no longer needs two visible sections
+  (`MIN_AREAS` is gone), so users who see zero or one section get the rail + panel too. Pages of the
+  `menu.globals` builders are now labelled rail areas at the top, before the sections, with no panel
+  and `current` on their own URL; Dashboard stays on the logo and Notifications stays an icon at the
+  rail foot. `NavRail::resolve()` no longer returns `rail`, and its `globals` now holds Notifications
+  only.
+- **The plain sidebar is removed**: the `@else` branch of `layouts/app/sidebar.blade.php`,
+  `components/menu.blade.php`, `components/menu/*`, `components/section-switcher.blade.php`, the
+  `$store.sidebar` collapse store in `resources/js/app.js`, its CSS in `resources/css/app.css` and
+  the `sidebar_collapsed` cookie exception.
+
+### Upgrading an existing app
+
+For Turnstile, copy `app/Http/Middleware/VerifyTurnstile.php`, add
+`VerifyTurnstile::class.':fortify'` after `GuardRegistration::class` in `config/fortify.php`
+`middleware`, add the `turnstile` alias to `bootstrap/app.php`, put `<x-turnstile />` before the
+submit button of `livewire/auth/login.blade.php`, `forgot-password.blade.php` and
+`reset-password.blade.php`, and copy `tests/Feature/Auth/AuthFormsTurnstileTest.php`. Nothing
+changes while Turnstile is off. If your own tests post to login or password reset with Turnstile
+switched on, send `cf-turnstile-response` and fake `Turnstile::VERIFY_URL`.
+
+For the rail, copy `app/Actions/Builder/Menu/NavRail.php`, `components/nav/rail.blade.php`,
+`components/layouts/app/sidebar.blade.php`, `config/menu.php` and `tests/Feature/NavRailTest.php`,
+then drop the plain-sidebar files listed above unless your own views still use `<x-menu>`,
+`<x-section-switcher>` or `$store.sidebar`, and run `npm run build`. Review `menu.globals`: every
+page there other than Dashboard and Notifications now gets its own rail area. Code that read
+`NavRail::resolve()['rail']` must stop; the rail is always on.
+
 ## 1.42.0 - 2026-12-13
 
 ### Security
