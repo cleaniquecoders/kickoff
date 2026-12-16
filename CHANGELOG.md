@@ -4,6 +4,14 @@ All notable changes to `kickoff` will be documented in this file.
 
 ## Unreleased
 
+## 1.44.1 - 2026-12-16
+
+### Fixed
+
+- **Claude Code and Gemini CLI can sign in again over OAuth.** They open a new `localhost` port for each
+  sign-in, and Passport ignores the port only for `127.0.0.1` and `[::1]`, so the second sign-in was refused.
+  `App\Mcp\LocalhostAuthCodeGrant` treats `localhost` the same way.
+
 ## 1.44.0 - 2026-12-16
 
 ### Added
