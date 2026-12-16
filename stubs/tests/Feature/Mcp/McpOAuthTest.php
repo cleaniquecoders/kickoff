@@ -117,6 +117,17 @@ it('registers AI apps with https or local redirects only', function (string $red
     'script' => ['javascript:alert(1)', 400],
 ]);
 
+it('lets an app on this machine sign in on a new port, and nothing else', function (string $redirect, int $status) {
+    $clientId = registerMcpClient('http://localhost:53682/callback');
+
+    $this->actingAs(User::factory()->create())->get(consentUrl($clientId, $redirect))->assertStatus($status);
+})->with([
+    'new port' => ['http://localhost:61234/callback', 200],
+    'other path' => ['http://localhost:61234/other', 401],
+    'lookalike host' => ['http://localhost.evil.example:53682/callback', 401],
+    'user info' => ['http://localhost:1@evil.example/callback', 401],
+]);
+
 it('limits how often apps may register', function () {
     foreach (range(1, 30) as $ignored) {
         registerMcpClient();

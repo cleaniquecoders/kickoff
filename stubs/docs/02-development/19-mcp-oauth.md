@@ -43,6 +43,7 @@ sequenceDiagram
 | Packages | `laravel/passport` ^13.13, `laravel-mcp-kit` ^1.3 (`laravel/mcp` 1.x) | Older `laravel/mcp` leaves `token_endpoint_auth_methods_supported` out of the metadata |
 | Switch | `MCP_KIT_WEB_OAUTH_ENABLED=true` | Off means tokens only, and no OAuth tables |
 | Redirect rules | `config/mcp.php` | Any `https://`, plain `http` only to the user's own machine. ChatGPT's address changes per connection, so a fixed list fails |
+| Local apps | `App\Mcp\LocalhostAuthCodeGrant` | Claude Code and Gemini CLI use a new `localhost` port for each sign-in. Passport allows that only for `127.0.0.1` |
 | Passport keys | Migration `9999_12_31_000020_create_passport_keys` | Without keys everything works until the last step, then 500 |
 | Guard order | `auth:sanctum,api` | Sanctum first: Passport drops the header when the token is not its own |
 | Permissions guard | `User::$guard_name = 'web'` | Over OAuth the guard is `api`, where the user would hold no permissions |
@@ -136,7 +137,8 @@ enough: it accepts setups that ChatGPT refuses.
 ## Upgrade an Older App
 
 - [ ] `composer require laravel/passport:^13.13 cleaniquecoders/laravel-mcp-kit:^1.3 -W`, then `composer audit`
-- [ ] Copy `config/mcp.php`, the keys migration, `AlwaysAskOAuthConsent`, `RevokeOAuthAccess`, the consent page
+- [ ] Copy `config/mcp.php`, the keys migration, `AlwaysAskOAuthConsent`, `RevokeOAuthAccess`, `LocalhostAuthCodeGrant`
+      (with its `extend()` in `AppServiceProvider::register()`), the consent page
 - [ ] Merge `SecurityHeaders`, `EnsureUserIsNotSuspended`, `AppServiceProvider::guardMcpRoutes()`,
       `AdminServiceProvider::defineMcpKitGates()`, `User::$guard_name`, `config/audit.php`, the MCP Tokens page
       and the `InvalidAuthTokenException` mapping in `bootstrap/app.php`
