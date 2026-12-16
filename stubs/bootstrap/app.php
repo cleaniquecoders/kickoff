@@ -6,9 +6,11 @@ use App\Http\Middleware\VerifyTurnstile;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Laravel\Passport\Exceptions\InvalidAuthTokenException;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -53,5 +55,9 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // A consent page sent twice or left too long. Passport's 403 reads like a missing permission.
+        $exceptions->map(
+            InvalidAuthTokenException::class,
+            fn (InvalidAuthTokenException $e) => new HttpException(419, __('This sign-in page has expired. Start the connection again from your AI app.'), $e),
+        );
     })->create();

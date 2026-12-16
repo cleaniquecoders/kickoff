@@ -488,7 +488,8 @@ class StartCommand extends Command
                 // matches (1.1), webhooks refuse private hosts and send the signed bytes (1.1).
                 'cleaniquecoders/laravel-config-sso:^1.1',
                 'cleaniquecoders/laravel-config-webhook:^1.1',
-                'cleaniquecoders/laravel-mcp-kit',
+                // 1.3: laravel/mcp 1.x, whose OAuth metadata strict clients (ChatGPT) accept.
+                'cleaniquecoders/laravel-mcp-kit:^1.3',
                 'cleaniquecoders/laravel-media-secure',
                 'cleaniquecoders/mailhistory',
                 'cleaniquecoders/traitify',
@@ -497,6 +498,8 @@ class StartCommand extends Command
                 'bliptrace/laravel:^2.0',
                 'lab404/laravel-impersonate',
                 'laravel/horizon',
+                // OAuth sign-in for MCP clients (Claude.ai, ChatGPT, Grok, Gemini).
+                'laravel/passport:^13.13',
                 'laravel/telescope',
                 // Livewire 4 with compatible packages
                 'livewire/livewire:^4.0',

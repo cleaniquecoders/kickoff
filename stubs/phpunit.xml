@@ -27,6 +27,7 @@
         <env name="DB_CONNECTION" value="sqlite"/>
         <env name="DB_DATABASE" value=":memory:"/>
         <env name="MAIL_MAILER" value="array"/>
+        <env name="MCP_KIT_WEB_OAUTH_ENABLED" value="true"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="PASSWORD_MIN_LENGTH" value="8"/>
         <env name="PASSWORD_REQUIRE_MIXED_CASE" value="false"/>

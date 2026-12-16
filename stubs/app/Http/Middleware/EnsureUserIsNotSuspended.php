@@ -19,6 +19,9 @@ class EnsureUserIsNotSuspended
         $user = $request->user();
 
         if ($user && $user->isSuspended()) {
+            // Token requests (MCP) have no session to end.
+            abort_unless($request->hasSession(), 403, __('Your account has been suspended. Please contact the administrator.'));
+
             Auth::guard('web')->logout();
 
             $request->session()->invalidate();

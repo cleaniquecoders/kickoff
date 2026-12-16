@@ -6,7 +6,7 @@
     <div class="flex items-end justify-between">
         <div>
             <flux:heading size="xl" level="1">{{ __('MCP Tokens') }}</flux:heading>
-            <flux:text class="mt-2">{{ __('Connect AI clients (Claude Code, Claude Desktop) to the MCP server.') }}</flux:text>
+            <flux:text class="mt-2">{{ __('Connect AI apps such as Claude, ChatGPT, Grok and Gemini to this application.') }}</flux:text>
         </div>
     </div>
 
@@ -86,31 +86,55 @@
             </div>
         </x-card>
 
-        {{-- OAuth connected apps --}}
-        <x-card>
-            <div class="p-6">
-                <flux:heading size="lg">{{ __('Connected Apps') }}</flux:heading>
-                <flux:text class="mt-1">
-                    {{ __('AI clients connected via OAuth (e.g. Claude on claude.ai). They authorize through your login — no token paste needed.') }}
-                </flux:text>
+        {{-- OAuth: apps that sign in through the browser --}}
+        @if ($this->oauthEnabled())
+            <x-card>
+                <div class="p-6">
+                    <flux:heading size="lg">{{ __('Connect without a token') }}</flux:heading>
+                    <flux:text class="mt-1">{{ __('Claude, ChatGPT, Grok and other AI apps can sign in with your account.') }}</flux:text>
 
-                <div class="mt-4 divide-y divide-zinc-200 dark:divide-zinc-700">
-                    @forelse ($this->connectedApps as $app)
-                        <div wire:key="app-{{ $app->id }}" class="flex items-center justify-between gap-4 py-3">
-                            <div class="min-w-0">
-                                <p class="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ $app->client->name ?? __('Unknown') }}</p>
-                                <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
-                                    {{ __('Connected :when', ['when' => $app->created_at->diffForHumans()]) }}
-                                </p>
-                            </div>
-                        </div>
-                    @empty
-                        <flux:text class="block py-4 text-zinc-500 dark:text-zinc-400">
-                            {{ __('No connected apps. In Claude, add a custom connector pointing to the MCP endpoint and authorize it.') }}
-                        </flux:text>
-                    @endforelse
+                    <ol class="mt-4 list-decimal space-y-2 ps-5 text-sm text-zinc-700 dark:text-zinc-300">
+                        <li>{{ __('In your AI app, add a custom connector or MCP server.') }}</li>
+                        <li>
+                            {{ __('Paste this address. If it asks, choose OAuth and leave the client ID and secret empty.') }}
+                            <flux:input readonly copyable class="mt-2" value="{{ route('mcp-kit.tasks') }}" />
+                        </li>
+                        <li>{{ __('Sign in here if asked, then select Authorize.') }}</li>
+                    </ol>
                 </div>
-            </div>
-        </x-card>
+            </x-card>
+
+            <x-card>
+                <div class="p-6">
+                    <flux:heading size="lg">{{ __('Connected Apps') }}</flux:heading>
+                    <flux:text class="mt-1">{{ __('Apps you have authorized. Disconnecting signs them out immediately.') }}</flux:text>
+
+                    <div class="mt-4 divide-y divide-zinc-200 dark:divide-zinc-700">
+                        @forelse ($this->connectedApps as $app)
+                            <div wire:key="app-{{ $app->client_id }}" class="flex items-center justify-between gap-4 py-3">
+                                <div class="min-w-0">
+                                    <p class="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">{{ $app->client->name ?? __('Unknown') }}</p>
+                                    <p class="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+                                        {{ __('Last signed in :when', ['when' => $app->created_at->diffForHumans()]) }}
+                                    </p>
+                                </div>
+                                <flux:button
+                                    size="sm"
+                                    variant="danger"
+                                    icon="trash-2"
+                                    class="cursor-pointer"
+                                    wire:click="disconnect('{{ $app->client_id }}')"
+                                    wire:confirm="{{ __('Disconnect this app? It will need to be authorized again.') }}"
+                                >
+                                    {{ __('Disconnect') }}
+                                </flux:button>
+                            </div>
+                        @empty
+                            <flux:text class="block py-4 text-zinc-500 dark:text-zinc-400">{{ __('No connected apps yet.') }}</flux:text>
+                        @endforelse
+                    </div>
+                </div>
+            </x-card>
+        @endif
     </div>
 </div>

@@ -37,6 +37,7 @@ This project is built with:
 12. [g8desk Support](16-g8desk-support.md) - Embedded support-ticket widget
 13. [SEO & Analytics](17-seo.md) - Meta tags, structured data, sitemap, robots.txt, GA4/GTM
 14. [Error Tracking](18-error-tracking.md) - Bliptrace (bliptrace/laravel), UI > env > default
+15. [MCP Server and OAuth](19-mcp-oauth.md) - Connecting Claude, ChatGPT, Grok and Gemini
 
 ## Development Workflow
 

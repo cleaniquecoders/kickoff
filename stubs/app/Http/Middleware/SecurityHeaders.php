@@ -24,7 +24,14 @@ class SecurityHeaders
         }
 
         if ($this->cspEnabled()) {
-            $response->headers->set('Content-Security-Policy', $this->policy());
+            $policy = $this->policy();
+
+            // Approve and Cancel on the OAuth consent page redirect to the AI app, which form-action 'self' blocks.
+            if ($request->routeIs('passport.authorizations.authorize') && $response->isOk() && ($origin = $this->oauthRedirectOrigin($request)) !== null) {
+                $policy = $this->allow($policy, 'form-action', [$origin]);
+            }
+
+            $response->headers->set('Content-Security-Policy', $policy);
         }
 
         return $response;
@@ -100,6 +107,22 @@ class SecurityHeaders
         }
 
         return $sources;
+    }
+
+    /**
+     * The origin Passport has just checked against the client's registration (the page shows only then).
+     */
+    private function oauthRedirectOrigin(Request $request): ?string
+    {
+        $uri = parse_url((string) $request->query('redirect_uri'));
+        $scheme = $uri['scheme'] ?? null;
+        $host = $uri['host'] ?? '';
+
+        if (! in_array($scheme, ['http', 'https'], true) || preg_match('/^[A-Za-z0-9.\-\[\]:]+$/', $host) !== 1) {
+            return null;
+        }
+
+        return $scheme.'://'.$host.(isset($uri['port']) ? ':'.$uri['port'] : '');
     }
 
     /**

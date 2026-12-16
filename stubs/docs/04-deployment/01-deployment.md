@@ -74,6 +74,12 @@ receives two `X-Frame-Options` values — and a duplicated header is treated as 
 removes the protection instead of doubling it. (Also: an `add_header` inside a `location` block
 silently drops every `add_header` inherited from the `server` block.)
 
+## MCP and OAuth
+
+AI apps can connect only if `/.well-known/*` and `/oauth/*` reach Laravel, `APP_URL` is the public https
+address, and the Passport keys survive each release. Checks and fixes:
+[MCP Server and OAuth](../02-development/19-mcp-oauth.md#server-and-dns).
+
 ## Restoring a Backup
 
 `bin/backup-db` proves the archive is readable and non-empty, not that it restores. Rehearse a
