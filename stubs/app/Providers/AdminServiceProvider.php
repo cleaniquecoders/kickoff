@@ -192,21 +192,29 @@ class AdminServiceProvider extends ServiceProvider
     /**
      * Define Laravel MCP Kit gates.
      *
-     * The cleaniquecoders/laravel-mcp-kit package ships no permission system —
-     * it requires these two abilities to be defined to authorize read/write
-     * access to its MCP tools. Mapped into the existing permission system.
+     * The kit ships no permission system: each tool checks one of these abilities, and an
+     * ability without a gate denies everyone. Map every key in config('mcp-kit.abilities').
      */
     private function defineMcpKitGates(): void
     {
-        // Read-only access to MCP tools/resources (staff-level).
-        Gate::define('mcp-kit.view-tasks', function (User $user) {
-            return $user->can('admin.view.panel');
-        });
+        $map = [
+            'view-tasks' => 'admin.view.panel',
+            'manage-tasks' => 'admin.manage.settings',
+            'view-logs' => 'admin.manage.settings',
+            'export-logs' => 'admin.manage.settings',
+            'view-system' => 'admin.view.panel',
+            'view-jobs' => 'admin.access.horizon',
+            'manage-jobs' => 'admin.access.horizon',
+            'view-audits' => 'security.view.audit-logs',
+            'view-activities' => 'security.view.audit-logs',
+            'view-permissions' => 'security.manage.access-control',
+            'manage-tokens' => 'admin.view.panel',
+            'manage-mcp' => 'admin.manage.settings',
+        ];
 
-        // Write access to MCP tools (admin-level).
-        Gate::define('mcp-kit.manage-tasks', function (User $user) {
-            return $user->can('admin.manage.settings');
-        });
+        foreach ($map as $key => $permission) {
+            Gate::define((string) config("mcp-kit.abilities.{$key}", "mcp-kit.{$key}"), fn (User $user): bool => $user->can($permission));
+        }
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Listeners;
 
+use App\Actions\Mcp\RevokeOAuthAccess;
 use App\Models\User;
 use CleaniqueCoders\ConfigSso\Events\UnverifiedAccountClaimed;
 
@@ -31,6 +32,7 @@ class RevokeClaimedAccountCredentials
         ])->save();
 
         $user->tokens()->delete();
+        app(RevokeOAuthAccess::class)->handle($user);
         $user->passkeys()->delete();
     }
 }

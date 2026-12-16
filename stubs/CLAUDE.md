@@ -1258,6 +1258,12 @@ php artisan operations:status            # Show ran/pending operations
 > a misconfigured role rather than a guard mismatch. Use
 > `$user->hasPermissionTo($ability, 'web')` and fail closed on an unknown permission.
 
+> **Gotcha:** **MCP sign-in has one standard: `docs/02-development/19-mcp-oauth.md`.** One server per
+> product, OAuth and Sanctum on the same endpoint, `auth:sanctum,api` in that order. Do not narrow
+> `config/mcp.php` to Claude's hosts (ChatGPT's redirect address changes per connection), do not remove
+> the consent page's `form-action` exception (Authorize then ends in a 403), and test a change from
+> ChatGPT as well as Claude, which is more forgiving. `tests/Feature/Mcp/McpOAuthTest.php` covers these.
+
 > **Gotcha:** An audited **denial** must be written **outside** the transaction that performs the
 > check. Throwing from inside rolls the audit record back along with the (empty) write set,
 > losing the evidence exactly when it matters.

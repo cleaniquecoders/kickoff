@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Http\Middleware\AlwaysAskOAuthConsent;
+use App\Http\Middleware\EnsureUserIsNotSuspended;
 use App\Settings\AuthenticationSettings;
 use App\Settings\BliptraceSettings;
 use App\Settings\GeneralSettings;
@@ -16,6 +18,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
@@ -83,6 +86,22 @@ class AppServiceProvider extends ServiceProvider
 
         $this->applyDatabaseSettings();
         $this->registerVendorLivewireNamespaces();
+        $this->app->booted(fn () => $this->guardMcpRoutes());
+    }
+
+    /**
+     * The MCP and OAuth routes come from packages, so their extra middleware is added here.
+     * Runs while routes are cached too (route:cache boots the app), so the cache includes it.
+     */
+    private function guardMcpRoutes(): void
+    {
+        $routes = Route::getRoutes();
+        $routes->refreshNameLookups();
+
+        // Anyone may register an OAuth client, so limit how often.
+        $routes->getByName('mcp.oauth.register')?->middleware('throttle:30,1');
+        $routes->getByName('passport.authorizations.authorize')?->middleware(AlwaysAskOAuthConsent::class);
+        $routes->getByName('mcp-kit.tasks')?->middleware(EnsureUserIsNotSuspended::class);
     }
 
     /**

@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Settings;
 
+use App\Actions\Mcp\RevokeOAuthAccess;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use Laravel\Passport\Token;
 use Laravel\Sanctum\PersonalAccessToken;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
@@ -13,10 +15,9 @@ use Livewire\Component;
 /**
  * Self-service MCP token management (settings sidebar page).
  *
- * Token-only (Sanctum) transport: issues personal access tokens for
- * header-capable AI clients (Claude Code, Claude Desktop). The "Connected
- * Apps" section is reserved for an OAuth (Passport) transport and shows an
- * empty state until that transport is wired up.
+ * Two ways in: Sanctum personal access tokens for clients that send a header
+ * (Claude Code), and OAuth (Passport) for apps that sign in through the browser
+ * (Claude.ai, ChatGPT, Grok, Gemini), listed under "Connected Apps".
  *
  * Adapted from the laravel-mcp-kit `mcp-kit-ui` stub to live inside the
  * shared settings layout and match the app's card/table styling.
@@ -50,16 +51,42 @@ class McpTokens extends Component
         return auth()->user()->tokens()->latest()->get();
     }
 
+    public function oauthEnabled(): bool
+    {
+        return (bool) config('mcp-kit.web.oauth.enabled', false);
+    }
+
     /**
-     * OAuth-connected apps. Empty under the token-only (Sanctum) transport;
-     * populated once an OAuth (Passport) transport is installed.
+     * One row per app this user has let in: its newest token that is live or can still be refreshed.
      *
-     * @return Collection<int, mixed>
+     * @return Collection<int, Token>
      */
     #[Computed]
     public function connectedApps(): Collection
     {
-        return collect();
+        if (! $this->oauthEnabled()) {
+            return collect();
+        }
+
+        return Token::query()
+            ->with('client')
+            ->where('user_id', auth()->id())
+            ->where('revoked', false)
+            ->where(fn ($query) => $query
+                ->where('expires_at', '>', now())
+                ->orWhereHas('refreshToken', fn ($refresh) => $refresh->where('revoked', false)->where('expires_at', '>', now())))
+            ->latest()
+            ->get()
+            ->unique('client_id')
+            ->values();
+    }
+
+    public function disconnect(string $clientId, RevokeOAuthAccess $revoke): void
+    {
+        $revoke->handle(auth()->user(), $clientId);
+        unset($this->connectedApps);
+
+        $this->dispatch('toast', type: 'success', message: __('App disconnected.'));
     }
 
     public function createToken(): void
