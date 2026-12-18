@@ -3,12 +3,15 @@
 use App\Http\Middleware\EnsureUserIsNotSuspended;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrustCloudflareClientIp;
+use App\Http\Middleware\VerifyTurnstile;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Laravel\Passport\Exceptions\InvalidAuthTokenException;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -34,13 +37,15 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->appendToGroup('web', EnsureUserIsNotSuspended::class);
 
-        // Written by JS for the sidebar rail toggle; must stay readable server-side.
-        $middleware->encryptCookies(except: ['sidebar_collapsed', 'nav_panel']);
+        // Written by JS for the rail panel pin; must stay readable server-side.
+        $middleware->encryptCookies(except: ['nav_panel']);
 
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
+            // Cloudflare Turnstile on an app's own public form routes (non-GET requests).
+            'turnstile' => VerifyTurnstile::class,
         ]);
 
         // Redis-backed throttling is shared state across processes — in tests it
@@ -54,5 +59,9 @@ return Application::configure(basePath: dirname(__DIR__))
         }
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        //
+        // A consent page sent twice or left too long. Passport's 403 reads like a missing permission.
+        $exceptions->map(
+            InvalidAuthTokenException::class,
+            fn (InvalidAuthTokenException $e) => new HttpException(419, __('This sign-in page has expired. Start the connection again from your AI app.'), $e),
+        );
     })->create();

@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Http\Middleware\AlwaysAskOAuthConsent;
+use App\Http\Middleware\EnsureUserIsNotSuspended;
+use App\Mcp\LocalhostAuthCodeGrant;
 use App\Settings\AuthenticationSettings;
 use App\Settings\BliptraceSettings;
 use App\Settings\GeneralSettings;
@@ -12,15 +15,22 @@ use App\Settings\NotificationSettings;
 use App\Settings\SeoSettings;
 use Bliptrace\Laravel\BliptraceServiceProvider;
 use CleaniqueCoders\ArtisanRunner\Livewire\CommandRunner;
+use DateInterval;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Features;
+use Laravel\Passport\Bridge\AuthCodeRepository;
+use Laravel\Passport\Bridge\RefreshTokenRepository;
+use Laravel\Passport\Passport;
+use League\OAuth2\Server\AuthorizationServer;
 use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
@@ -35,6 +45,15 @@ class AppServiceProvider extends ServiceProvider
         // booting() callback: Eloquent (which the settings read) is not ready until the
         // framework providers have booted. apply() never throws, and falls back to env.
         $this->app->getProvider(BliptraceServiceProvider::class)?->booting(fn () => BliptraceSettings::apply());
+
+        // Passport's own sign-in grant (codes last 10 minutes), plus `localhost` on any port.
+        $this->app->extend(AuthorizationServer::class, function (AuthorizationServer $server, Application $app): AuthorizationServer {
+            $grant = new LocalhostAuthCodeGrant($app->make(AuthCodeRepository::class), $app->make(RefreshTokenRepository::class), new DateInterval('PT10M'));
+            $grant->setRefreshTokenTTL(Passport::refreshTokensExpireIn());
+            $server->enableGrantType($grant, Passport::tokensExpireIn());
+
+            return $server;
+        });
     }
 
     /**
@@ -83,6 +102,22 @@ class AppServiceProvider extends ServiceProvider
 
         $this->applyDatabaseSettings();
         $this->registerVendorLivewireNamespaces();
+        $this->app->booted(fn () => $this->guardMcpRoutes());
+    }
+
+    /**
+     * The MCP and OAuth routes come from packages, so their extra middleware is added here.
+     * Runs while routes are cached too (route:cache boots the app), so the cache includes it.
+     */
+    private function guardMcpRoutes(): void
+    {
+        $routes = Route::getRoutes();
+        $routes->refreshNameLookups();
+
+        // Anyone may register an OAuth client, so limit how often.
+        $routes->getByName('mcp.oauth.register')?->middleware('throttle:30,1');
+        $routes->getByName('passport.authorizations.authorize')?->middleware(AlwaysAskOAuthConsent::class);
+        $routes->getByName('mcp-kit.tasks')?->middleware(EnsureUserIsNotSuspended::class);
     }
 
     /**

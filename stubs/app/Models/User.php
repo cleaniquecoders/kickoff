@@ -57,6 +57,12 @@ class User extends Authenticatable implements AuditableContract, HasMedia, MustV
     use SoftDeletes;
     use TwoFactorAuthenticatable;
 
+    /**
+     * Roles and permissions live on `web`. Pinned so they also resolve when another
+     * guard signed the request in (`api` over OAuth, `sanctum` with a token).
+     */
+    protected string $guard_name = 'web';
+
     public function canImpersonate(): bool
     {
         return config('impersonate.enabled');

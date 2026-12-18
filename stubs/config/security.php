@@ -76,7 +76,7 @@ return [
     | Cloudflare Turnstile
     |--------------------------------------------------------------------------
     |
-    | Bot check on the public sign-up form. Defaults only: Admin > Settings >
+    | Bot check on the public auth forms. Defaults only: Admin > Settings >
     | Bot protection (App\Settings\TurnstileSettings) overrides each value.
     | Off until enabled AND both keys are set.
     |

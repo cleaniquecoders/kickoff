@@ -28,7 +28,7 @@ This layout is wrapped by `resources/views/components/layouts/app.blade.php` whi
 
 The sidebar layout includes:
 - Flux sidebar component with sticky/stashable configuration
-- Global items (`<x-menu>`), the section switcher (`<x-section-switcher>`), and footer items
+- The rail + panel (`<x-nav.rail>`, built by `NavRail::resolve()`) for every signed-in user
 - Desktop and mobile user menu dropdowns
 - Toast notification system
 - Session message to toast conversion
@@ -41,41 +41,18 @@ composed. Every value is a menu-builder key (resolved by `app/Actions/Builder/Me
 
 ```php
 return [
-    'globals'  => ['sidebar'],         // pinned on top (no heading)
-    'sections' => ['administration'],  // shown one-at-a-time via the switcher
-    'footer'   => ['sidebar-footer'],  // pinned to the bottom
+    'globals'  => ['sidebar'],         // each page a labelled rail area at the top
+    'sections' => ['administration'],  // rail areas below, with a panel
+    'footer'   => ['sidebar-footer'],  // the rail's Help menu
 ];
 ```
 
-The layout renders globals, then the section switcher, then the footer:
-
-```blade
-<flux:navlist variant="outline">
-    @foreach (config('menu.globals') as $builder)
-        <x-menu :menu-builder="$builder" />
-    @endforeach
-</flux:navlist>
-
-<x-section-switcher />
-
-<flux:spacer />
-
-<flux:navlist variant="outline">
-    @foreach (config('menu.footer') as $builder)
-        <x-menu :menu-builder="$builder" />
-    @endforeach
-</flux:navlist>
-```
+The layout renders `<x-nav.rail :nav="NavRail::resolve()" />` and never lists builders itself.
 
 The breadcrumb builder (`app/Actions/Builder/Breadcrumb.php`) reads this **same**
 list, so navigation and breadcrumbs can never drift.
 
-### Section switcher
-
-`sections` are **not** stacked as groups. A single dropdown
-(`resources/views/components/section-switcher.blade.php`) names the active
-section; the sidebar shows only that section's items. Picking a section
-navigates (`wire:navigate`) to its landing page.
+### Sections
 
 `App\Actions\Builder\Menu\SectionResolver` builds the sections. For each key in
 `config('menu.sections')` it:
@@ -88,10 +65,6 @@ navigates (`wire:navigate`) to its landing page.
   `/admin/roles/42/edit` keeps Administration selected even though no menu item
   matches that exact URL.
 
-In the collapsed rail each section becomes a flyout icon (shared
-`components/menu/collapsed.blade.php`). When no section is authorized the
-switcher renders nothing.
-
 ### Menu builder classes
 
 Located in `app/Actions/Builder/Menu/`:
@@ -102,35 +75,30 @@ Located in `app/Actions/Builder/Menu/`:
 | `Sidebar.php` | `sidebar` | Global (pinned top) | *(none)* — Dashboard, Notifications |
 | `Administration.php` | `administration` | Section | Administration → `admin.index` |
 | `SidebarFooter.php` | `sidebar-footer` | Footer (pinned bottom) | Resources |
-| `SectionResolver.php` | — | Resolves sections for the switcher | — |
+| `SectionResolver.php` | — | Resolves sections for the rail and breadcrumbs | — |
+| `NavRail.php` | — | Resolves the rail: areas, foot icons, Help, Cmd-K pages | — |
 
 ### Rail + panel
 
-The sidebar adapts to how much navigation a user can see. `NavRail::resolve()` counts the
-sections this user is allowed to see:
-
-| Visible sections | Sidebar |
-|---|---|
-| 0 or 1 | Plain sidebar: globals, section switcher, footer |
-| 2 or more | Rail + panel: `resources/views/components/nav/rail.blade.php` |
-
-In rail mode:
+Every signed-in user gets the rail + panel (`resources/views/components/nav/rail.blade.php`),
+whatever sections they can see. `NavRail::resolve()` builds it:
 
 | Part | Comes from |
 |---|---|
-| Rail areas | `sections`, using `setRailLabel()` for the short label under the icon |
-| Logo | Links to the dashboard, so the dashboard gets no row of its own |
-| Rail foot | Search, other `globals` items, `footer` items in a Help menu, the account menu |
-| Panel | The current area. Docked from 1280px, an overlay from 1024px, pinned with `[` |
+| Rail areas, top | Leaf pages of `globals`, labelled, no panel, `current` on their own URL. Dashboard is left out (the logo links to it), and so is Notifications |
+| Rail areas, below | `sections`, using `setRailLabel()` for the short label under the icon; a panel when the section holds more than one page |
+| Logo | Links to the dashboard |
+| Rail foot | Search, Notifications, `footer` items in a Help menu, the account menu |
+| Panel | The current section. Docked from 1280px, an overlay from 1024px, pinned with `[` |
 | Below 1024px | The same areas in Flux's stashable drawer |
 
-Cmd/Ctrl-K opens a palette in both sidebars, built from the same builders.
+Cmd/Ctrl-K opens a palette of every page the user may open, built from the same builders.
 
 **Hidden is never a gate.** A row a user cannot see is presentation only: every route keeps
 its own `can:` middleware or policy, and `setVisible()` must mirror that gate, not replace it.
 
-Keep menus at three levels at most: rail, disclosure, row. Add a second section only when it
-is a real area of the product, because that is what turns the rail on.
+Keep menus at three levels at most: rail, disclosure, row. Put a page in `globals` when every
+user needs it one click away; group pages into a section when they belong to one area.
 
 ### Menu router
 
@@ -225,7 +193,7 @@ Set via `setVisible()` on individual `MenuItem` instances:
 ->setVisible(fn () => Gate::allows('manage.users'))
 ```
 
-The `<x-menu>` component checks both levels — the section must be authorized, then individual items are filtered by visibility.
+`NavRail` checks both levels — the section must be authorized, then individual items are filtered by visibility.
 
 ## Menu Helper Function
 
@@ -321,9 +289,9 @@ class Reports extends Base
 'reports' => Reports::class,
 ```
 
-3. Add the key to `config/menu.php` — as a `sections` entry (offered in the
-   switcher) or a `globals`/`footer` entry (pinned). Set `setHeadingUrl()` on the
-   builder so the switcher and breadcrumb use the right landing page:
+3. Add the key to `config/menu.php` — as a `sections` entry (a rail area with a
+   panel) or a `globals`/`footer` entry. Set `setHeadingUrl()` on the builder so the
+   rail area and breadcrumb use the right landing page:
 
 ```php
 'sections' => ['administration', 'reports'],
@@ -331,58 +299,10 @@ class Reports extends Base
 
 That's the only wiring step — the sidebar and breadcrumbs both read `config/menu.php`.
 
-## Menu Component
+### Always Set a Heading Icon
 
-The `<x-menu>` component (`resources/views/components/menu.blade.php`) handles all rendering:
-
-- Checks section authorization via `isAuthorized()` (string authorizations are evaluated through `Gate::allows()`)
-- Renders **two sibling variants** per menu, switched purely by CSS:
-  - `resources/views/components/menu/expanded.blade.php` — full sidebar (`.sidebar-expanded-only`)
-  - `resources/views/components/menu/collapsed.blade.php` — icon rail (`.sidebar-collapsed-only`)
-- Supports link items (default) and form items (for logout, etc.)
-- Supports nested children via `<x-navlist-with-child>` (expanded) or flattened flyout entries (collapsed)
-
-## Collapsible Sidebar & Menu Groups
-
-### Desktop Icon Rail
-
-On desktop (`lg+`), the sidebar toggles between the full sidebar and a narrow icon-only rail
-via the toggle button next to the logo. Mobile keeps the existing stashable hamburger behavior —
-the rail only applies at `lg+`.
-
-**State persistence** uses a plain cookie named `sidebar_collapsed` (`1`/`0`, 1 year):
-
-- Written by the Alpine store `$store.sidebar` (registered in `resources/js/app.js`)
-- Read server-side in `resources/views/components/layouts/app/sidebar.blade.php` to render
-  the `data-collapsed` attribute on `<flux:sidebar>` — so under `wire:navigate` every
-  server-rendered response is already in the correct state (no flicker, unlike localStorage)
-- Excluded from cookie encryption in `bootstrap/app.php`:
-  `$middleware->encryptCookies(except: ['sidebar_collapsed'])` — without this,
-  `request()->cookie('sidebar_collapsed')` returns `null` for the JS-written cookie
-
-**CSS contract** (`resources/css/app.css`): elements marked `.sidebar-expanded-only` are hidden
-in rail mode; `.sidebar-collapsed-only` elements are hidden everywhere *except* rail mode.
-The rules are scoped to `[data-flux-sidebar][data-collapsed]` at `lg+`.
-
-### Flyout Submenus (Rail Mode)
-
-In rail mode, each menu group renders as a ghost icon button (the builder's heading icon) that
-opens a right-positioned `<flux:dropdown>` flyout listing the group's items. Icon-only items
-(heading-less builders like `sidebar`) get tippy tooltips via `data-tippy-content` — tooltips
-are re-initialized after `livewire:navigated` in `app.js`.
-
-The trigger button gets an accent highlight when the group contains the active page.
-
-### Collapsible Menu Groups (Expanded Mode)
-
-Groups with headings render as `<flux:navlist.group expandable>` — each group collapses and
-expands independently (multi-open) with a chevron, using the published override at
-`resources/views/flux/navlist/group.blade.php`. Groups default to expanded on page load.
-
-### Best Practice: Always Set a Heading Icon
-
-Menu builders **must** call `setHeadingIcon()` — the heading icon becomes the group's rail icon
-in collapsed mode. Without it, the rail falls back to a generic `circle` icon.
+Menu builders **must** call `setHeadingIcon()` — the heading icon becomes the section's rail
+icon. Without it, the rail falls back to a generic `circle` icon.
 
 ## Best Practices
 
@@ -410,7 +330,7 @@ sidebar layout — it renders whatever `config/menu.php` lists.
 ### Section Not Selectable / Wrong Section Highlighted
 
 1. Confirm the key is in `config('menu.sections')` and the builder is authorized.
-2. The switcher's landing comes from the builder's `setHeadingUrl()`, falling
+2. The rail area's landing comes from the builder's `setHeadingUrl()`, falling
    back to its first item — a section whose items are all sub-groups (url `#`)
    needs a heading URL or a first real leaf, or it will land on `#`.
 3. Active detection is longest URL-prefix — ensure the section's item URLs share

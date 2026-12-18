@@ -10,17 +10,18 @@ declare(strict_types=1);
 | Single source of truth for how the sidebar is composed. Each value is a
 | menu-builder key resolved by App\Actions\Builder\Menu (see support/menu.php).
 |
-| - globals:  builders pinned at the top, always visible (no section heading),
-|             e.g. Dashboard and Notifications.
-| - sections: builders offered one at a time through the section switcher below
-|             the globals. Each supplies its label, icon and landing page through
-|             setHeadingLabel / setHeadingIcon / setHeadingUrl — e.g. Administration
-|             (Identity, Mail, Media Library, Backups, Settings, Developers).
-| - footer:   builders pinned to the bottom, below the spacer (e.g. Resources).
+| - globals:  builders whose pages every signed-in user reaches from the rail,
+|             e.g. Dashboard and Notifications. Each leaf page becomes a labelled
+|             rail area at the top (no panel), except Dashboard (the logo links
+|             to it) and Notifications (an icon at the rail foot).
+| - sections: builders that become rail areas below the global pages. Each
+|             supplies its label, icon and landing page through setHeadingLabel /
+|             setHeadingIcon / setHeadingUrl — e.g. Administration (Identity,
+|             Mail, Media Library, Backups, Settings, Developers) — and opens a
+|             panel when it holds more than one page.
+| - footer:   builders listed in the rail's Help menu (e.g. Resources).
 |
-| Once a user can see two or more sections, the sidebar becomes a rail + panel
-| (App\Actions\Builder\Menu\NavRail): sections become rail areas, the logo links
-| to the dashboard, other globals sit at the rail foot and the footer becomes Help.
+| Every signed-in user gets the rail + panel (App\Actions\Builder\Menu\NavRail).
 |
 | The breadcrumb builder (App\Actions\Builder\Breadcrumb) reads this SAME list,
 | so the sidebar and breadcrumbs can never drift. Add a section by creating its

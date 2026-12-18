@@ -1068,14 +1068,16 @@ php artisan operations:status            # Show ran/pending operations
 
 ### Sidebar
 
-> **Gotcha:** A second entry in `config/menu.php` `sections` switches every user who can see
-> both to the rail + panel (`NavRail`). Hiding a row is presentation, never authorization:
-> routes keep their own gates. See `docs/02-development/09-sidebar.md`.
+> **Gotcha:** Every signed-in user gets the rail + panel (`NavRail`). Each page in a
+> `config/menu.php` `globals` builder becomes a labelled rail area (except Dashboard, which the
+> logo links to, and Notifications, a foot icon), so keep `globals` short. Hiding a row is
+> presentation, never authorization: routes keep their own gates. See
+> `docs/02-development/09-sidebar.md`.
 
 ### Cookies Written by JavaScript
 
 > **Gotcha:** Laravel encrypts cookies by default, so a cookie written by JavaScript
-> (e.g. the sidebar's `sidebar_collapsed` toggle state) comes back as `null` from
+> (e.g. the rail panel's `nav_panel` pin state) comes back as `null` from
 > `request()->cookie()` unless excluded:
 > `$middleware->encryptCookies(except: ['cookie_name'])` in `bootstrap/app.php`.
 > Prefer a plain cookie over localStorage when Blade needs the value server-side
@@ -1258,6 +1260,12 @@ php artisan operations:status            # Show ran/pending operations
 > user has no permissions — so everything denies, superadmin included, and the failure looks like
 > a misconfigured role rather than a guard mismatch. Use
 > `$user->hasPermissionTo($ability, 'web')` and fail closed on an unknown permission.
+
+> **Gotcha:** **MCP sign-in has one standard: `docs/02-development/19-mcp-oauth.md`.** One server per
+> product, OAuth and Sanctum on the same endpoint, `auth:sanctum,api` in that order. Do not narrow
+> `config/mcp.php` to Claude's hosts (ChatGPT's redirect address changes per connection), do not remove
+> the consent page's `form-action` exception (Authorize then ends in a 403), and test a change from
+> ChatGPT as well as Claude, which is more forgiving. `tests/Feature/Mcp/McpOAuthTest.php` covers these.
 
 > **Gotcha:** An audited **denial** must be written **outside** the transaction that performs the
 > check. Throwing from inside rolls the audit record back along with the (empty) write set,

@@ -94,17 +94,6 @@ select:focus[data-flux-control] {
     min-height: 0;
 }
 
-/* Collapsible sidebar — desktop icon rail.
-   Menus render both variants; CSS switches them based on the collapsed state.
-   Below lg the rail never applies, so mobile stashable behavior is untouched. */
-[data-flux-sidebar] {
-    transition: width 0.2s ease;
-}
-
-.sidebar-collapsed-only {
-    display: none;
-}
-
 /* Rail + panel: the panel docks by breakpoint unless the user pinned or unpinned it
    (`nav_panel` cookie -> data-nav-panel). Auto docks at >=1280px and floats as an
    overlay at 1024-1279px; pinned docks from 1024px; unpinned never docks. */
@@ -125,49 +114,8 @@ select:focus[data-flux-control] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    [data-nav-overlay],
-    [data-flux-sidebar] {
+    [data-nav-overlay] {
         transition: none !important;
-    }
-}
-
-@media (min-width: 64rem) {
-    [data-flux-sidebar][data-collapsed] {
-        width: 4.5rem;
-    }
-
-    [data-flux-sidebar][data-collapsed] .sidebar-expanded-only {
-        display: none;
-    }
-
-    [data-flux-sidebar][data-collapsed] .sidebar-collapsed-only {
-        display: block;
-    }
-
-    [data-flux-sidebar][data-collapsed] .sidebar-header {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.625rem;
-    }
-
-    /* Collapsed rail: make the logo + toggle full-width and centre their content
-       so the brand mark lines up with the nav icons below. */
-    [data-flux-sidebar][data-collapsed] .sidebar-header > a,
-    [data-flux-sidebar][data-collapsed] .sidebar-header > button {
-        width: 100%;
-        justify-content: center;
-    }
-
-    [data-flux-sidebar][data-collapsed] .sidebar-header .app-logo {
-        width: 100%;
-        justify-content: center;
-        padding-left: 0;
-        padding-right: 0;
-    }
-
-    /* Kill the leftover space-x margin so the logo isn't pushed off-centre. */
-    [data-flux-sidebar][data-collapsed] .sidebar-header .app-logo > * {
-        margin: 0;
     }
 }
 

@@ -32,8 +32,10 @@ return [
 
     'user' => [
         'morph_prefix' => 'user',
+        // sanctum before api: Passport's guard reports every non-JWT token as an error and drops it.
         'guards' => [
             'web',
+            'sanctum',
             'api',
         ],
         'resolver' => UserResolver::class,
