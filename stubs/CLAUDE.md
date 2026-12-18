@@ -900,8 +900,11 @@ This project includes SOC 2-aligned security controls. See `docs/05-security/soc
 > **Gotcha:** **Trusted proxies live in `config/trustedproxy.php`, never
 > `trustProxies(at: '*')`.** A wildcard in `bootstrap/app.php` applies in production too, so any
 > client can send `X-Forwarded-For` and walk past IP-keyed rate limits and poison audit /
-> auth-log IPs. Local/testing trust `*` (for `bin/share` tunnels); elsewhere the default is
-> loopback + private ranges. Behind Cloudflare or another public CDN, set `TRUSTED_PROXIES`.
+> auth-log IPs. The default is loopback + private ranges in every environment (`bin/share`
+> tunnels connect from 127.0.0.1), and `*` in `TRUSTED_PROXIES` is dropped. Behind Cloudflare's
+> proxy set `TRUST_CLOUDFLARE=true`: it adds Cloudflare's ranges and `TrustCloudflareClientIp`
+> takes `CF-Connecting-IP`, only from a Cloudflare edge. Another public CDN: list its ranges in
+> `TRUSTED_PROXIES` (keep the private ones too).
 
 > **Gotcha:** **An unverified account is a claim, not an identity.** The SSO package links an
 > identity to the local account with the same email. Since laravel-config-sso 1.1 an

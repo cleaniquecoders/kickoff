@@ -4,6 +4,21 @@ All notable changes to `kickoff` will be documented in this file.
 
 ## Unreleased
 
+### Security
+
+- **Trusted proxies: never a wildcard, opt-in Cloudflare.** `config/trustedproxy.php` now defaults to
+  loopback + private ranges in every environment (local/testing no longer trust `*`; `bin/share`
+  tunnels connect from 127.0.0.1). `*`, `**` and `REMOTE_ADDR` in `TRUSTED_PROXIES` are dropped, and a
+  list left empty falls back to the private ranges. New `TRUST_CLOUDFLARE` (default `false`) adds
+  Cloudflare's published IPv4/IPv6 ranges, kept as a static list in the config with its source URLs.
+  New global `App\Http\Middleware\TrustCloudflareClientIp` takes the visitor from `CF-Connecting-IP`
+  only when the hop in front of your own proxies is a Cloudflare edge; the header from anyone else is
+  ignored. Tests in `tests/Feature/Security/TrustedProxiesTest.php`.
+- Upgrading an existing app: copy `config/trustedproxy.php`,
+  `app/Http/Middleware/TrustCloudflareClientIp.php` and the test; append the middleware in
+  `bootstrap/app.php` and remove any `trustProxies(at: '*')`. Set `TRUST_CLOUDFLARE=true` only where
+  the domain is proxied by Cloudflare (orange cloud).
+
 ## 1.44.1 - 2026-12-16
 
 ### Fixed
