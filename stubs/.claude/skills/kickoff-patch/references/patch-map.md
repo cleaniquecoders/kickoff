@@ -34,7 +34,7 @@ theirs = `stubs@latest`, mine = project files), never a blind overwrite.
 | **docker + service config** | Local stack | `docker-compose.yml`, `.config/{supervisord.ini,minio.nginx.conf}` | STUB | Service image version bumps (`mysql:8.4`, `redis:alpine`, `getmeili/meilisearch:v1.12`, `minio:latest`, `axllent/mailpit`), new service/port |
 | **.env keys** | Env template keys (values placeholdered/snake-cased at scaffold) | `.env.example` | STUB | New key block per feature (1.23: `MCP_KIT_*`; telescope `TELESCOPE_*`; `MINIO_*`, `MEILI_MASTER_KEY`; 1.36: `PASSKEYS_USER_HANDLE_SECRET`) — **keys** matter, not values |
 | **app icons (public/)** | The logo files browsers and MCP connectors show | `public/{favicon.svg,favicon.ico,apple-touch-icon.png,app-icon-512.png}` | STUB | Unreleased: Kickoff `K` mark replaces Laravel's starter icons; the MCP kit sends these as the server's icons. **Copy only when the project still has Laravel's or Kickoff's file** — a product logo there is project-owned (Tier C) |
-| **MCP server identity** | What Claude/ChatGPT show once connected, and ChatGPT's refresh token | *(no stub)* kit constraint in `installPackages()`; `.env.example` `MCP_KIT_SERVER_DESCRIPTION` | CODE + STUB | Unreleased: needs laravel-mcp-kit 1.4 (serverInfo title/description/website/icons from `app.name`, `app.url`, `public/` icons; tool titles in words; `offline_access` scope). See section 4 |
+| **MCP server identity** | What Claude/ChatGPT show once connected, and ChatGPT's refresh token | *(no stub)* kit constraint in `installPackages()`; `.env.example` `MCP_KIT_SERVER_DESCRIPTION` | CODE + STUB | Needs laravel-mcp-kit 1.4 (released 2026-12-21; serverInfo title/description/website/icons from `app.name`, `app.url`, `public/` icons; tool titles in words; `offline_access` scope). See section 4 |
 | **test tooling** | Coverage-driver ini + TIA graph reset used by the `test-tia` / `test-coverage` scripts | `build/php-ini/{README.md,pcov.ini,build-pcov.sh}`, `build/reset-tia.php` | STUB | New in 1.36 — copy verbatim if absent; the composer scripts reference these paths |
 | **project .gitignore** | Ignore rules the baseline owns | `.gitignore` | STUB | 1.36: `/.claude/worktrees/` (agent worktrees accumulate silently — one project carried 100k+ files) |
 | **make-command templates** | `make:*` stub templates used by generators | `stubs/stubs/{model,policy,enum,pest,migration.create,helper}.stub` | STUB | New stub, template body changes |
@@ -122,7 +122,7 @@ and Tier C is read-only. Tier A fast-forwards **only** when byte-identical to ba
 
 ## 4. Carrying the MCP server identity into an existing app (kit 1.4)
 
-Apply after laravel-mcp-kit 1.4 is tagged. Each step is small; preview it like any category.
+laravel-mcp-kit 1.4 was released on 2026-12-21. Each step is small; preview it like any category.
 
 | Step | What | Check |
 |---|---|---|

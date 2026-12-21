@@ -11,8 +11,7 @@ All notable changes to `kickoff` will be documented in this file.
   (Laravel's starter icons were the Laravel logo). laravel-mcp-kit 1.4
   ([#28](https://github.com/cleaniquecoders/laravel-mcp-kit/pull/28)) sends those files, `APP_NAME` and
   `APP_URL` as the server's icons, title and website, titles tools in words ("Tail logs"), and registers the
-  `offline_access` scope ChatGPT asks for to get a refresh token. The constraint stays `^1.3`, which takes 1.4
-  once it is tagged; raise it to `^1.4` then.
+  `offline_access` scope ChatGPT asks for to get a refresh token. The kit constraint is now `^1.4`.
 - `.env.example`: `MCP_KIT_SERVER_DESCRIPTION`, one plain sentence a connector shows under the app's name.
 - `stubs/CLAUDE.md` **MCP & API Conventions**: every feature has REST + OpenAPI + MCP; tool names and
   titles in the domain's plain words (`get_company_details`, `lock_month`, not `get_setup`, `lock_period`);
