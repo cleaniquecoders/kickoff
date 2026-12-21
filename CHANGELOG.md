@@ -2,7 +2,7 @@
 
 All notable changes to `kickoff` will be documented in this file.
 
-## Unreleased
+## 1.45.0 - 2026-12-21
 
 ### Added
 
@@ -479,7 +479,7 @@ Adds a native g8desk support-widget integration to the generated project — no 
 - Pest test (`tests/Feature/Settings/G8DeskSettingsTest.php`) covering save/persist, enabled-validation, and widget rendering (signed for authed users, empty for guests / when disabled).
 - Documentation (`docs/02-development/16-g8desk-support.md`).
 
-## Unreleased
+## 1.45.0 - 2026-12-21
 
 ## 1.44.0 - 2026-12-16
 
