@@ -4,6 +4,23 @@ All notable changes to `kickoff` will be documented in this file.
 
 ## Unreleased
 
+### Added
+
+- **New apps show their name and logo in Claude, ChatGPT and other MCP hosts.** Kickoff now ships the
+  Kickoff `K` mark as `public/favicon.svg`, `favicon.ico`, `apple-touch-icon.png` and `app-icon-512.png`
+  (Laravel's starter icons were the Laravel logo). laravel-mcp-kit 1.4
+  ([#28](https://github.com/cleaniquecoders/laravel-mcp-kit/pull/28)) sends those files, `APP_NAME` and
+  `APP_URL` as the server's icons, title and website, titles tools in words ("Tail logs"), and registers the
+  `offline_access` scope ChatGPT asks for to get a refresh token. The constraint stays `^1.3`, which takes 1.4
+  once it is tagged; raise it to `^1.4` then.
+- `.env.example`: `MCP_KIT_SERVER_DESCRIPTION`, one plain sentence a connector shows under the app's name.
+- `stubs/CLAUDE.md` **MCP & API Conventions**: every feature has REST + OpenAPI + MCP; tool names and
+  titles in the domain's plain words (`get_company_details`, `lock_month`, not `get_setup`, `lock_period`);
+  the kit's ops tool names stay; drafts by default, a `manage` scope for posting and destructive actions,
+  which take `confirm` repeating the target uuid; OAuth sign-in recommended over pasted tokens.
+- `kickoff-patch` patch map: app icons and MCP server identity categories, and the steps to carry them into
+  an existing app.
+
 ### Security
 
 - **Trusted proxies: never a wildcard, opt-in Cloudflare.** `config/trustedproxy.php` now defaults to

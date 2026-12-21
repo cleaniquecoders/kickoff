@@ -489,6 +489,8 @@ class StartCommand extends Command
                 'cleaniquecoders/laravel-config-sso:^1.1',
                 'cleaniquecoders/laravel-config-webhook:^1.1',
                 // 1.3: laravel/mcp 1.x, whose OAuth metadata strict clients (ChatGPT) accept.
+                // Next kit release (1.4, cleaniquecoders/laravel-mcp-kit#28): the app's name and logo
+                // in serverInfo, tool titles in words, offline_access for ChatGPT. Raise to ^1.4 once tagged.
                 'cleaniquecoders/laravel-mcp-kit:^1.3',
                 'cleaniquecoders/laravel-media-secure',
                 'cleaniquecoders/mailhistory',

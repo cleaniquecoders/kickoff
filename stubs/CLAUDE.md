@@ -1267,6 +1267,21 @@ php artisan operations:status            # Show ran/pending operations
 > the consent page's `form-action` exception (Authorize then ends in a 403), and test a change from
 > ChatGPT as well as Claude, which is more forgiving. `tests/Feature/Mcp/McpOAuthTest.php` covers these.
 
+### MCP & API Conventions
+
+The person reading a tool list is the app's user (an accountant, an organiser), not a developer.
+
+| Rule | Detail |
+|---|---|
+| Every feature has REST + OpenAPI + MCP | A screen-only feature is unfinished. The endpoint, its OpenAPI entry and the MCP tool call the same Action and check the same permission as the screen. |
+| Names in the domain's plain words | Tool names, titles and descriptions use the words on the screen: `get_company_details`, `lock_month`, `list_unpaid_invoices`, not `get_setup`, `lock_period`, `list_ar_open_items`. No class names, table names or engineering jargon. |
+| Titles in words | A domain tool's `title()` is its name in words ("Get company details"). Extend the kit's `McpKitTool` (it does this) or copy its `title()`; without it laravel/mcp shows the class name ("Get Setup Tool"). `#[Title]` overrides. |
+| Kit ops tool names stay | `whoami`, `tail_logs`, `list_failed_jobs` are the kit's admin tools. Do not rename them: every connected host uses those names. |
+| Drafts by default | MCP and API write drafts. Posting, paying, approving, voiding, deleting and changing members need a separate `manage` scope the token's owner ticks, and the user's role must allow it on the web screen. |
+| Destructive tools confirm | A destructive tool takes `confirm` repeating the target's uuid; a mismatch changes nothing. |
+| Sign-in over pasted tokens | Docs and the Settings screen lead with OAuth sign-in (Claude.ai, ChatGPT, Gemini). A pasted Sanctum token is for scripts and Claude Code. The kit registers `offline_access` so ChatGPT gets a refresh token. |
+| Name and logo in the connector | The kit sends `app.name`, `app.url` and `public/app-icon-512.png`, `apple-touch-icon.png`, `favicon.svg` as the server's title, website and icons. Replace those files with the product logo and the connector shows it. Set `MCP_KIT_SERVER_DESCRIPTION` to one plain sentence. |
+
 > **Gotcha:** An audited **denial** must be written **outside** the transaction that performs the
 > check. Throwing from inside rolls the audit record back along with the (empty) write set,
 > losing the evidence exactly when it matters.
