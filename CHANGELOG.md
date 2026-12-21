@@ -2,6 +2,19 @@
 
 All notable changes to `kickoff` will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- **MCP tools can take files from ChatGPT.** `App\Concerns\ReceivesMcpFiles` with a checked download
+  (`App\Services\Mcp\FetchRemoteFile`, `CheckFile`) and `config/mcp-files.php`. Knows ChatGPT's Azure
+  storage hosts and uses the options Guzzle 8 accepts. Guide: `docs/02-development/20-mcp-files.md`.
+- **An app's own MCP server shows its logo, name and description.** `App\Concerns\ShowsAppIdentity`; the
+  kit did this for its own `TaskServer` only.
+- **MCP Tokens page:** "Add to Claude" with name and address filled in, and the name, description and logo
+  to copy into ChatGPT's form.
+- `kickoff-patch` steps to carry all three into an existing app.
+
 ## 1.45.0 - 2026-12-21
 
 ### Added

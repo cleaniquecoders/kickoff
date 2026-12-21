@@ -51,6 +51,30 @@ class McpTokens extends Component
         return auth()->user()->tokens()->latest()->get();
     }
 
+    /**
+     * What an AI app asks for when someone adds this server. Claude takes name and address from a link;
+     * ChatGPT has a form, so the person copies them.
+     *
+     * @return array{name: string, description: string, address: string, logo: string, claude: string}
+     */
+    public function connector(): array
+    {
+        $name = (string) (config('mcp-kit.server.title') ?: config('app.name'));
+        $address = route('mcp-kit.tasks');
+
+        return [
+            'name' => $name,
+            'description' => (string) config('mcp-kit.server.description'),
+            'address' => $address,
+            'logo' => asset('app-icon-512.png'),
+            'claude' => 'https://claude.ai/customize/connectors?'.http_build_query([
+                'modal' => 'add-custom-connector',
+                'connectorName' => $name,
+                'connectorUrl' => $address,
+            ], encoding_type: PHP_QUERY_RFC3986),
+        ];
+    }
+
     public function oauthEnabled(): bool
     {
         return (bool) config('mcp-kit.web.oauth.enabled', false);
