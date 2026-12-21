@@ -38,6 +38,7 @@ This project is built with:
 13. [SEO & Analytics](17-seo.md) - Meta tags, structured data, sitemap, robots.txt, GA4/GTM
 14. [Error Tracking](18-error-tracking.md) - Bliptrace (bliptrace/laravel), UI > env > default
 15. [MCP Server and OAuth](19-mcp-oauth.md) - Connecting Claude, ChatGPT, Grok and Gemini
+16. [Files over MCP](20-mcp-files.md) - Taking files from ChatGPT and other AI apps
 
 ## Development Workflow
 

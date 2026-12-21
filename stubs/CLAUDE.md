@@ -1280,11 +1280,16 @@ The person reading a tool list is the app's user (an accountant, an organiser), 
 | Drafts by default | MCP and API write drafts. Posting, paying, approving, voiding, deleting and changing members need a separate `manage` scope the token's owner ticks, and the user's role must allow it on the web screen. |
 | Destructive tools confirm | A destructive tool takes `confirm` repeating the target's uuid; a mismatch changes nothing. |
 | Sign-in over pasted tokens | Docs and the Settings screen lead with OAuth sign-in (Claude.ai, ChatGPT, Gemini). A pasted Sanctum token is for scripts and Claude Code. The kit registers `offline_access` so ChatGPT gets a refresh token. |
-| Name and logo in the connector | The kit sends `app.name`, `app.url` and `public/app-icon-512.png`, `apple-touch-icon.png`, `favicon.svg` as the server's title, website and icons. Replace those files with the product logo and the connector shows it. Set `MCP_KIT_SERVER_DESCRIPTION` to one plain sentence. |
+| Files | A tool that takes files uses `App\Concerns\ReceivesMcpFiles`. Never fetch a link from an AI app any other way. Read `docs/02-development/20-mcp-files.md` first. |
+| Name and logo in the connector | The kit sends `app.name`, `app.url` and `public/app-icon-512.png`, `apple-touch-icon.png`, `favicon.svg` as the server's title, website and icons. That covers the kit's `TaskServer` only: **an app's own MCP server must `use App\Concerns\ShowsAppIdentity;`**. Replace those files with the product logo. ChatGPT and Claude still ask the person for a name, so Settings → MCP Tokens offers it ready to use. Set `MCP_KIT_SERVER_DESCRIPTION` to one plain sentence. |
 
 > **Gotcha:** An audited **denial** must be written **outside** the transaction that performs the
 > check. Throwing from inside rolls the audit record back along with the (empty) write set,
 > losing the evidence exactly when it matters.
+
+> **Gotcha:** **`Http::fake()` does not check cURL options.** Guzzle 8 throws on any `curl` option it manages itself
+> (`CURLOPT_PROTOCOLS_STR`, timeouts, redirects, proxy), but only on a real request. Use Guzzle's own option
+> (`protocols`, `timeout`) and try one real download after changing `FetchRemoteFile`.
 
 ### Database Portability
 

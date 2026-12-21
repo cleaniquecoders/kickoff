@@ -93,14 +93,35 @@
                     <flux:heading size="lg">{{ __('Connect without a token') }}</flux:heading>
                     <flux:text class="mt-1">{{ __('Claude, ChatGPT, Grok and other AI apps can sign in with your account.') }}</flux:text>
 
-                    <ol class="mt-4 list-decimal space-y-2 ps-5 text-sm text-zinc-700 dark:text-zinc-300">
-                        <li>{{ __('In your AI app, add a custom connector or MCP server.') }}</li>
-                        <li>
-                            {{ __('Paste this address. If it asks, choose OAuth and leave the client ID and secret empty.') }}
-                            <flux:input readonly copyable class="mt-2" value="{{ route('mcp-kit.tasks') }}" />
-                        </li>
-                        <li>{{ __('Sign in here if asked, then select Authorize.') }}</li>
-                    </ol>
+                    @php($connector = $this->connector())
+
+                    <div class="mt-4 grid gap-6 sm:grid-cols-2">
+                        <div>
+                            <flux:heading>{{ __('Claude') }}</flux:heading>
+                            <flux:text class="mt-1">{{ __('Opens Claude with the name and address filled in. Check them, then select Add.') }}</flux:text>
+                            <flux:button class="mt-3 cursor-pointer" variant="primary" href="{{ $connector['claude'] }}" target="_blank" rel="noopener">
+                                {{ __('Add to Claude') }}
+                            </flux:button>
+                        </div>
+
+                        <div>
+                            <flux:heading>{{ __('ChatGPT and other AI apps') }}</flux:heading>
+                            <flux:text class="mt-1">{{ __('Add a custom connector or app, then copy these into its form. If it asks, choose OAuth and leave the client ID and secret empty.') }}</flux:text>
+                            <div class="mt-3 space-y-3">
+                                <flux:input readonly copyable :label="__('Name')" :value="$connector['name']" />
+                                @if ($connector['description'] !== '')
+                                    <flux:input readonly copyable :label="__('Description')" :value="$connector['description']" />
+                                @endif
+                                <flux:input readonly copyable :label="__('Address')" :value="$connector['address']" />
+                                <a href="{{ $connector['logo'] }}" download class="flex items-center gap-3 text-sm font-medium text-zinc-700 underline dark:text-zinc-300">
+                                    <img src="{{ $connector['logo'] }}" alt="" class="size-10 rounded-lg" />
+                                    {{ __('Download the logo') }}
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <flux:text class="mt-6">{{ __('Then sign in here if asked, and select Authorize.') }}</flux:text>
                 </div>
             </x-card>
 

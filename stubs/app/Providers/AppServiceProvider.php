@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Contracts\HostResolver;
 use App\Http\Middleware\AlwaysAskOAuthConsent;
 use App\Http\Middleware\EnsureUserIsNotSuspended;
 use App\Mcp\LocalhostAuthCodeGrant;
+use App\Services\Mcp\DnsHostResolver;
 use App\Settings\AuthenticationSettings;
 use App\Settings\BliptraceSettings;
 use App\Settings\GeneralSettings;
@@ -40,6 +42,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->bind(HostResolver::class, DnsHostResolver::class);
+
         // Just before bliptrace/laravel boots: it reads bliptrace.enabled and the breadcrumb
         // toggles in its own boot(), so the UI values must already be in place. Not an app
         // booting() callback: Eloquent (which the settings read) is not ready until the

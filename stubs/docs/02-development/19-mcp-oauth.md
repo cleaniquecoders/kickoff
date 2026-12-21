@@ -68,6 +68,28 @@ sequenceDiagram
 An app with stricter needs can list exact hosts instead of `https://`. Every new AI app then needs a
 release, so choose that on purpose.
 
+## Logo, Name and Description
+
+No AI app fills in everything by itself. What we control:
+
+| Where | What it shows | What we do |
+|---|---|---|
+| ChatGPT, own connector | What the person types and uploads in its form | Settings → MCP Tokens has the name, description and logo ready to copy |
+| Claude.ai, own connector | The name from the add dialog, and by users' reports the favicon Google holds for the **root domain** | "Add to Claude" fills in name and address. Put a favicon on the root domain (`example.com`), not only on `app.example.com` |
+| Claude Desktop, own connector | Reported to show a letter, not a logo | Nothing yet |
+| Any app that reads `serverInfo` | Title, description, website, icons | Sent on every connection |
+
+The kit sends `serverInfo` for its own `TaskServer` only. **An app with its own MCP server must add
+`use ShowsAppIdentity;`** (`App\Concerns`), or it sends just a name and version. Then:
+
+- Replace `public/app-icon-512.png`, `apple-touch-icon.png` and `favicon.svg` with the product's logo
+- Set `MCP_KIT_SERVER_DESCRIPTION` to one plain sentence
+
+An app that was connected before the change keeps what it saved: remove it and add it again.
+
+Sources: [Claude install links](https://claude.com/docs/connectors/building/directory-vs-custom),
+[reports on Claude's icons](https://github.com/anthropics/claude-ai-mcp/issues/152).
+
 ## Apps with Workspaces, Companies or Outlets
 
 A Passport token knows only the user. If data belongs to a tenant, the token must be tied to one:
