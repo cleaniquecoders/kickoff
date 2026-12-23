@@ -112,3 +112,35 @@ test('placeholder replacement covers every stub file that carries one', function
         ->not->toContain('.env.example')
         ->and(array_filter($files, fn ($f) => str_starts_with($f, '.claude/')))->toBeEmpty();
 });
+
+test('the Composer installer gets --git and --no-interaction', function () {
+    expect(StartCommand::laravelNewCommand("--git  Initialize\n-n, --no-interaction", '/tmp/app'))
+        ->toContain('--git', '--no-interaction')
+        ->not->toContain('--php');
+});
+
+test('the new Laravel CLI does not get options it rejects', function () {
+    expect(StartCommand::laravelNewCommand("--php  Use Laravel for PHP\n--no-boost", '/tmp/app'))
+        ->toContain('--php', '--livewire', '--pest', '--livewire-class-components')
+        ->not->toContain('--git')
+        ->not->toContain('--no-interaction');
+});
+
+test('falling back to SQLite does not keep the MySQL database name', function () {
+    $path = sys_get_temp_dir().'/kickoff-'.uniqid();
+    mkdir($path);
+    file_put_contents("$path/.env", "DB_CONNECTION=mysql\nDB_DATABASE=my_app\n");
+
+    $command = new StartCommand;
+    $reflection = new ReflectionClass($command);
+    $reflection->getProperty('projectPath')->setValue($command, $path);
+    $reflection->getMethod('switchEnvToSqlite')->invoke($command, "$path/.env");
+
+    expect(file_get_contents("$path/.env"))->toBe("DB_CONNECTION=sqlite\n# DB_DATABASE=my_app\n")
+        ->and(file_exists("$path/database/database.sqlite"))->toBeTrue();
+
+    unlink("$path/database/database.sqlite");
+    rmdir("$path/database");
+    unlink("$path/.env");
+    rmdir($path);
+});

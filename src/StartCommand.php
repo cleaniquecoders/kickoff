@@ -222,17 +222,40 @@ class StartCommand extends Command
         // `cd && …`. Chaining leaks shell-dialect assumptions (cmd vs bash) and forced
         // earlier builds to mix forward and back slashes on Windows, which crashed the
         // installer's mkdir() call.
-        $command = sprintf(
-            'laravel new %s --git --livewire --pest --npm --livewire-class-components --no-interaction',
-            escapeshellarg($projectPath)
-        );
+        exec('laravel new --help 2>&1', $help);
+        $command = self::laravelNewCommand(implode("\n", $help), $projectPath);
 
         step('Creating Laravel project with Livewire, Pest, and Git', function () use ($command, $verbose) {
             runCommand($command, $verbose);
         }, $output, $verbose);
 
+        // The new Laravel CLI has no --git option. A missing git identity must not stop the setup.
+        if (! is_dir($projectPath.DIRECTORY_SEPARATOR.'.git')) {
+            step('Initialize Git repository', function () use ($projectPath, $verbose) {
+                $git = 'git -C '.escapeshellarg($projectPath);
+                runCommand("$git init -q", $verbose);
+                runCommand("$git add .", $verbose);
+                runCommand("$git commit -q -m \"Set up a fresh Laravel app\"", $verbose);
+            }, $output, $verbose, false);
+        }
+
         // Verify the project was created successfully
         return file_exists($projectPath.DIRECTORY_SEPARATOR.'artisan');
+    }
+
+    /**
+     * Two programs are called `laravel`: the Composer installer, and the newer Laravel CLI,
+     * which rejects --git and --no-interaction. Their help text tells them apart.
+     */
+    public static function laravelNewCommand(string $help, string $projectPath): string
+    {
+        $command = 'laravel new '.escapeshellarg($projectPath).' --livewire --pest --npm --livewire-class-components';
+
+        if (str_contains($help, '--no-interaction')) {
+            return $command.' --git --no-interaction';
+        }
+
+        return $command.' --php --database=sqlite --no-boost < '.(self::isWindows() ? 'NUL' : '/dev/null');
     }
 
     private static function isWindows(): bool
@@ -623,7 +646,7 @@ class StartCommand extends Command
             $this->switchEnvToSqlite($envFile);
             $output->writeln('');
             $output->writeln('   <comment>⚠️  MySQL not reachable — switched .env to SQLite (database/database.sqlite).</comment>');
-            $output->writeln('   <comment>   To switch back: set DB_CONNECTION=mysql and configure DB_HOST/DB_USERNAME/DB_PASSWORD in .env.</comment>');
+            $output->writeln('   <comment>   To switch back: set DB_CONNECTION=mysql, uncomment DB_DATABASE and configure DB_HOST/DB_USERNAME/DB_PASSWORD in .env.</comment>');
         }, $output, $verbose);
     }
 
@@ -679,6 +702,8 @@ class StartCommand extends Command
         $this->ensureSqliteFile();
         $content = file_get_contents($envFile);
         $content = preg_replace('/^DB_CONNECTION=.*/m', 'DB_CONNECTION=sqlite', $content);
+        // SQLite reads DB_DATABASE as a file path, so the MySQL name must not stay active.
+        $content = preg_replace('/^DB_DATABASE=/m', '# DB_DATABASE=', $content);
         file_put_contents($envFile, $content);
     }
 

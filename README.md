@@ -55,6 +55,8 @@ This automatically runs:
 laravel new blog --git --livewire --pest --npm --livewire-class-components --no-interaction
 ```
 
+The newer Laravel CLI works too: Kickoff detects it, passes the options it accepts and sets up Git itself.
+
 ### Usage with Existing Project
 
 If you already have a Laravel project:

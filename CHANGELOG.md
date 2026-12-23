@@ -2,7 +2,7 @@
 
 All notable changes to `kickoff` will be documented in this file.
 
-## Unreleased
+## 1.46.2 - 2026-12-23
 
 ### Fixed
 
@@ -10,6 +10,14 @@ All notable changes to `kickoff` will be documented in this file.
   `routes/settings.php`, which Kickoff's `routes/web.php` never loads. The route now lives in
   `routes/web/auth.php`, with `/.well-known/passkey-endpoints` for password managers. The settings menu shows
   one **Security** item instead of Password and Two-Factor Auth; the old pages still open.
+- `kickoff start` works with the new Laravel CLI, which rejects `--git` and `--no-interaction`. Kickoff checks
+  which `laravel` is installed, passes the options it accepts and creates the Git repository itself.
+- `kickoff start` finishes when MySQL is not reachable. The switch to SQLite kept `DB_DATABASE`, which SQLite
+  reads as a file path, and the setup stopped at "Building application".
+
+### Security
+
+- Development packages with reported advisories updated (Guzzle, Symfony, Carbon).
 
 ## 1.46.1 - 2026-12-23
 
