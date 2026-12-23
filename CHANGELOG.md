@@ -2,6 +2,15 @@
 
 All notable changes to `kickoff` will be documented in this file.
 
+## 1.46.0 - 2026-12-23
+
+### Changed
+
+- New apps start on current databases: `docker-compose.yml` ships MySQL 9.7 LTS (was 8.4), and the bundled
+  Docker, CI and docs templates name MySQL 9.7 and PostgreSQL 19. PostgreSQL 18 and later images keep their
+  data under `/var/lib/postgresql`, so the template's volume path changed with it. An app that already has
+  data needs a backup before it moves.
+
 ## 1.45.0 - 2026-12-21
 
 ### Added
