@@ -2,6 +2,15 @@
 
 All notable changes to `kickoff` will be documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- `/settings/security` opens again, so people can add and remove passkeys. The starter kit registers it in
+  `routes/settings.php`, which Kickoff's `routes/web.php` never loads. The route now lives in
+  `routes/web/auth.php`, with `/.well-known/passkey-endpoints` for password managers. The settings menu shows
+  one **Security** item instead of Password and Two-Factor Auth; the old pages still open.
+
 ## 1.46.1 - 2026-12-23
 
 ### Changed
