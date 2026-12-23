@@ -25,7 +25,7 @@ This project uses a Git-based deployment workflow with automated scripts for con
 
 - **Web Server**: Nginx or Apache
 - **PHP**: 8.3+ with required extensions
-- **Database**: MySQL 8.0+
+- **Database**: MySQL 9.7 LTS
 - **Cache**: Redis for sessions and cache
 - **Queue**: Redis or database driver
 - **Storage**: MinIO or S3 for media files

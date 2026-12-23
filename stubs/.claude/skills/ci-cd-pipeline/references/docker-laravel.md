@@ -261,7 +261,7 @@ services:
       - laravel
 
   mysql:
-    image: mysql:8.0
+    image: mysql:9.7
     ports:
       - "${DB_PORT:-3306}:3306"
     environment:
@@ -281,7 +281,7 @@ services:
 
   # Alternative: PostgreSQL (uncomment and remove mysql service)
   # postgres:
-  #   image: postgres:16-alpine
+  #   image: postgres:19-alpine
   #   ports:
   #     - "${DB_PORT:-5432}:5432"
   #   environment:
@@ -289,7 +289,7 @@ services:
   #     POSTGRES_USER: "${DB_USERNAME:-sail}"
   #     POSTGRES_PASSWORD: "${DB_PASSWORD:-password}"
   #   volumes:
-  #     - postgres-data:/var/lib/postgresql/data
+  #     - postgres-data:/var/lib/postgresql
   #   healthcheck:
   #     test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-sail}"]
   #     interval: 10s

@@ -358,7 +358,7 @@ The {Feature Name} feature allows users to {description of what the feature does
 - **PHP**: 8.5 or higher
 - **Node.js**: 18 or higher
 - **Composer**: Latest version
-- **Database**: MySQL 8.0 or PostgreSQL 13+
+- **Database**: MySQL 9.7 LTS or PostgreSQL 19
 - **Redis**: For caching and queues (optional but recommended)
 
 ## Quick Installation

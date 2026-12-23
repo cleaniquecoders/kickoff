@@ -113,7 +113,7 @@ The `docker-compose.yml` provides:
 
 | Service | Port | Purpose |
 |---|---|---|
-| MySQL 8 | 3306 | Primary database |
+| MySQL 9.7 | 3306 | Primary database |
 | Redis | 6379 | Cache, queues, sessions |
 | Mailpit | 8025 | Local email testing |
 | Meilisearch | 7700 | Full-text search engine |

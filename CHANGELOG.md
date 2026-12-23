@@ -2,7 +2,7 @@
 
 All notable changes to `kickoff` will be documented in this file.
 
-## 1.46.0 - 2026-12-23
+## 1.46.1 - 2026-12-23
 
 ### Changed
 
@@ -10,6 +10,10 @@ All notable changes to `kickoff` will be documented in this file.
   Docker, CI and docs templates name MySQL 9.7 and PostgreSQL 19. PostgreSQL 18 and later images keep their
   data under `/var/lib/postgresql`, so the template's volume path changed with it. An app that already has
   data needs a backup before it moves.
+
+## 1.46.0 - 2026-12-23
+
+Tagged by mistake before its change was merged: identical to the commit before it. Use 1.46.1.
 
 ## 1.45.0 - 2026-12-21
 

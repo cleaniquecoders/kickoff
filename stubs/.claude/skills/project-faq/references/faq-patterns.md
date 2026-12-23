@@ -38,7 +38,7 @@ Use for factual, definitive answers:
 
 ```markdown
 **What database does it use?**
-PostgreSQL 16 for production. SQLite in-memory for testing.
+PostgreSQL 19 for production. SQLite in-memory for testing.
 ```
 
 ### Structured Answer (paragraph + table/list)
