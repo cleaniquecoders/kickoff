@@ -16,18 +16,20 @@ the hood and links/creates users on first login.
 - OAuth client IDs/secrets are stored encrypted in the database via the admin UI — nothing
   goes in `.env`
 
+## Add a Provider
+
+In Admin > Settings > SSO choose the provider, copy the callback URL into its OAuth settings, and paste
+back the Client ID and Secret. The name and logo are filled in; everything else is under **Advanced**.
+
 ## Login Buttons
 
-Add the bundled component to your login page (it renders nothing when no providers are
-enabled, so it is always safe):
+The log in and register pages already show a button for each active provider, and nothing when there is
+none. To place the buttons elsewhere:
 
 ```blade
 <x-sso />
 {{-- or limit: <x-sso only="github,google" /> --}}
 ```
-
-> Note: the starter kit's live login view is `resources/views/livewire/auth/login.blade.php`.
-> Kickoff does not override it — add `<x-sso />` where you want the buttons.
 
 ## Keycloak / Azure AD
 

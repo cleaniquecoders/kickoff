@@ -2,6 +2,13 @@
 
 All notable changes to `kickoff` will be documented in this file.
 
+## 1.47.0 - 2026-12-24
+
+### Changed
+
+- Adding an SSO provider needs only the provider, Client ID and Secret (`laravel-config-sso` 1.2). The name
+  and logo are filled in, and the other fields are under **Advanced**.
+
 ## 1.46.2 - 2026-12-23
 
 ### Fixed
@@ -509,7 +516,7 @@ Adds a native g8desk support-widget integration to the generated project — no 
 - Pest test (`tests/Feature/Settings/G8DeskSettingsTest.php`) covering save/persist, enabled-validation, and widget rendering (signed for authed users, empty for guests / when disabled).
 - Documentation (`docs/02-development/16-g8desk-support.md`).
 
-## Unreleased
+## 1.47.0 - 2026-12-24
 
 ## 1.44.0 - 2026-12-16
 
