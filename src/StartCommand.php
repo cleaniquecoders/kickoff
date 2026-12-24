@@ -509,7 +509,7 @@ class StartCommand extends Command
                 'cleaniquecoders/laravel-config-backup',
                 // Minimums carry security fixes Kickoff relies on: SSO claims unverified email
                 // matches (1.1), webhooks refuse private hosts and send the signed bytes (1.1).
-                'cleaniquecoders/laravel-config-sso:^1.1',
+                'cleaniquecoders/laravel-config-sso:^1.2',
                 'cleaniquecoders/laravel-config-webhook:^1.1',
                 // 1.4: laravel/mcp 1.x OAuth metadata strict clients (ChatGPT) accept, the app's name and
                 // logo in serverInfo, tool titles in words, offline_access for ChatGPT.

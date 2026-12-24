@@ -2,6 +2,13 @@
 
 All notable changes to `kickoff` will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- Adding an SSO provider needs only the provider, Client ID and Secret (`laravel-config-sso` 1.2). The name
+  and logo are filled in, and the other fields are under **Advanced**.
+
 ## 1.46.2 - 2026-12-23
 
 ### Fixed
